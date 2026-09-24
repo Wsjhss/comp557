@@ -1,3 +1,4 @@
+// Jasmine Wang, 261241502
 // Default character: a simple two-link arm (root -> upper_arm -> forearm)
 {
   root: {
@@ -6,7 +7,7 @@
     // root joint pose in world at rest defined by local_transform
     local_transform: [
       [1, 0, 0, 0],
-      [0, 1, 0, 0.3],
+      [0, 1, 0, 0.6],
       [0, 0, 1, 0],
       [0, 0, 0, 1],
     ],
@@ -209,7 +210,7 @@
           [0, 0, 1, -0.075],
           [0, 0, 0, 1],
         ],
-        dofs: ["rx", "ry"],
+        dofs: ["rx", "ry","rz"],
         children: [
           {
             name: "shin_left",
@@ -231,7 +232,7 @@
               [0, 0, 1, -0.07],
               [0, 0, 0, 1],
             ],
-            dofs: ["rx", "ry"],
+            dofs: ["rx", "ry", "rz"],
             children: [
               {
                 name: "shoe_left",
@@ -279,7 +280,7 @@
           [0, 0, 1, 0.075],
           [0, 0, 0, 1],
         ],
-        dofs: ["rx", "ry"],
+        dofs: ["rx", "ry","rz"],
         children: [
           {
             name: "shin_right",
@@ -302,7 +303,7 @@
               [0, 0, 1, 0.07],
               [0, 0, 0, 1],
             ],
-            dofs: ["rx", "ry"],
+            dofs: ["rx", "ry","rz"],
             children: [
               {
                 name: "shoe_right",

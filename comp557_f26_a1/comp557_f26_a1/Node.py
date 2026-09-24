@@ -1,3 +1,5 @@
+# Jasmine Wang, 261241502
+
 import polyscope as ps
 import polyscope.imgui as psim
 import trimesh
@@ -21,8 +23,6 @@ _creation_functions = {
     "box": trimesh.creation.box,
     "cone": trimesh.creation.cone,
     "cylinder": trimesh.creation.cylinder,
-    "icosahedron":trimesh.creation.icosahedron,
-    "icosphere": trimesh.creation.icosphere,
     "uv_sphere": trimesh.creation.uv_sphere
 }
 
@@ -38,7 +38,7 @@ class Node:
         self.name = definition["name"]
         self.parent_from_local = np.array(definition.get("local_transform", np.identity(4)))        
         self.axis = _Axis(self.name + "_axis")
-        self.axis.set_enabled(True) # TODO: Set to false once you're comfortable, or have finished your character design
+        self.axis.set_enabled(False)
         self.geometry = _create_mesh(definition.get("geometry"))
         geom_transform = np.array(definition.get("geometry_transform", np.identity(4)))
         self.geometry.apply_transform(geom_transform)

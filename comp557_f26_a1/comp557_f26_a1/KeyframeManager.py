@@ -2,7 +2,7 @@ import json5
 import os
 
 class KeyframeManager:
-    def __init__(self, keyframe_filepath: str, max_frames: int = 120):
+    def __init__(self, keyframe_filepath: str, max_frames: int = 24):
         self.filepath = keyframe_filepath
         self.max_frames = max_frames
         self.keyframes = {}
