@@ -74,10 +74,40 @@ class Node:
 
     def pose_update(self, world_from_parent: np.ndarray):
         local_pose = np.identity(4)
+
         # use the self.dofs and the self.dof_values to update the local_pose matrix
+        for dof in self.dofs:
+            v = self.dof_values[dof]
+            if dof == "tx":
+                mat = self.translation(v, 0, 0)
+            elif dof == "ty":
+                mat = self.translation(0,v,0)
+            elif dof == "tz":
+                mat = self.translation(0,0,v)
+            elif dof == "rx":
+                mat = self.rotX(v)
+            elif dof == "ry":
+                mat = self.rotY(v)
+            elif dof == "rz":
+                mat = self.rotZ(v)
+            else:
+                mat = np.identity(4)
+                print("ERROR: Invalid DOF.")
+            local_pose= mat @ local_pose
+
+        # after the for loop, local_pose should be updated with all dof changes
+
         # then compute the transform for the geometry in this node 
+        world_from_local = world_from_parent @ self.parent_from_local @ local_pose
+
         # update self.ps_mesh, self.axis with a call to set_transform()
+        self.ps_mesh.set_transform(world_from_local)
+        self.axis.set_transform(world_from_local)
+
         # recursively call pose_update on the children with the world_from_local transform
+        for ch in self.children:
+            ch.pose_update(world_from_local)
+
 
 
     def ui_update(self) -> bool:
@@ -102,3 +132,42 @@ class Node:
                 changed |= child.ui_update()
             psim.TreePop()
         return changed
+
+    # Q1 transformation matrices helpers, for translation and rotation? 3 axes?
+    def translation (self, tx, ty, tz):
+        mat = np.identity(4) # all 1s on starting row
+        mat[:3,3] = [tx, ty, tz] # replace first 3 rows on the last column for translation
+        return mat
+    def rotZ (self, deg):
+        mat = np.identity(4)
+        c= np.cos(deg)
+        s= np.sin(deg)
+        mat = np.array([
+            [c, -s, 0, 0],
+            [s,  c, 0, 0],
+            [0,  0, 1, 0],
+            [0,  0, 0, 1]
+        ], dtype=float)
+        return mat
+    def rotX (self, deg):
+        mat = np.identity(4)
+        c= np.cos(deg)
+        s= np.sin(deg)
+        mat = np.array([
+            [1, 0, 0, 0],
+            [0, c, -s, 0],
+            [0, s, c, 0],
+            [0, 0, 0, 1]
+        ], dtype=float)
+        return mat
+    def rotY (self, deg):
+        mat = np.identity(4)
+        c= np.cos(deg)
+        s= np.sin(deg)
+        mat = np.array([
+            [c, 0, s, 0],
+            [0, 1, 0, 0],
+            [-s, 0, c, 0],
+            [0,  0, 0, 1]
+        ], dtype=float)
+        return mat
