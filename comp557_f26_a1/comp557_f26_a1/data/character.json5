@@ -1,52 +1,174 @@
 // Default character: a simple two-link arm (root -> upper_arm -> forearm)
 {
   root: {
-    name: "root",
-    color: [0.8, 0.3, 0.3],
+    name: "body",
+    color: [0.643, 0.580, 0.455],
     // root joint pose in world at rest defined by local_transform
     local_transform: [
       [1, 0, 0, 0],
-      [0, 1, 0, 1],
+      [0, 1, 0, 0.3],
       [0, 0, 1, 0],
       [0, 0, 0, 1],
     ],
     geometry: {
-      type: "capsule",
-      radius: 0.2,
-      height: 0.5,
+      type: "box",
+      extents:[0.5,0.5,0.3]
     },
     // geometry_transform transforms only the geometry
     geometry_transform: [
       [1, 0, 0, 0],
+      [0, 1, 0, 0],
       [0, 0, 1, 0],
-      [0, -1, 0, 0],
       [0, 0, 0, 1],
     ],
     // degrees of freedom are composed with the local_transform to pose the node geometry and children
-    dofs: ["tx", "ty", "tz", "rx", "ry", "rz"],
+    dofs: ["tx", "ty", "tz", "rx", "ry", "rz", "cr", "cg", "cb", "ca"],
     children: [
       {
-        name: "upper_arm_right",
-        color: [0.3, 0.7, 0.3],
+        name: "arm_right",
+        color: [0, 0, 0],
         // joint sits at the root's origin
         local_transform: [
-          [1, 0, 0, .0],
-          [0, 1, 0, .5],
-          [0, 0, 1, -.5],
+          [0, 0, -1, 0.25],
+          [0, 1, 0, 0.2],
+          [1, 0, 0, 0],
           [0, 0, 0, 1],
         ],
         geometry: {
-          type: "capsule",
-          radius: 0.2,
-          height: 0.5,
+          type: "cylinder",
+          radius: 0.03,
+          height: 0.15
         },
         geometry_transform: [
           [1, 0, 0, 0],
           [0, 1, 0, 0],
-          [0, 0, 1, -0.25],
+          [0, 0, 1, -0.073],
           [0, 0, 0, 1],
         ],
         dofs: ["rx", "ry"],
+        children: [
+          {
+            name: "forearm_right",
+            color: [0, 0, 0],
+            // joint sits at the root's origin
+            local_transform: [
+              [1, 0, 0, 0],
+              [0, 1, 0, 0],
+              [0, 0, 1, -0.15],
+              [0, 0, 0, 1],
+            ],
+            geometry: {
+              type: "cylinder",
+              radius: 0.03,
+              height: 0.15
+            },
+            geometry_transform: [
+              [1, 0, 0, 0],
+              [0, 1, 0, 0],
+              [0, 0, 1, -0.072],
+              [0, 0, 0, 1],
+            ],
+            dofs: ["rx", "ry"],
+            children: [
+              {
+                name: "fist_right",
+                color: [0, 0, 0],
+                // joint sits at the root's origin
+                local_transform: [
+                  [1, 0, 0, 0],
+                  [0, 1, 0, 0],
+                  [0, 0, 1, -0.225],
+                  [0, 0, 0, 1],
+                ],
+                geometry: {
+                  type: "uv_sphere",
+                  radius: 0.1,
+                },
+                geometry_transform: [
+                  [1, 0, 0, 0],
+                  [0, 1, 0, 0],
+                  [0, 0, 1, 0],
+                  [0, 0, 0, 1],
+                ],
+                dofs: [],
+              },
+            ],
+          },
+        ],
+      },
+
+      {
+        name: "leg_right",
+        color: [0, 0, 0],
+        // joint sits at the root's origin
+        local_transform: [
+          [1, 0, 0, 0.1],
+          [0, 0, -1, -0.24],
+          [0, 1, 0, 0],
+          [0, 0, 0, 1],
+        ],
+        geometry: {
+          type: "cylinder",
+          radius: 0.03,
+          height: 0.15
+        },
+        geometry_transform: [
+          [1, 0, 0, 0],
+          [0, 1, 0, 0],
+          [0, 0, 1, 0.075],
+          [0, 0, 0, 1],
+        ],
+        dofs: ["rx", "ry"],
+        children: [
+          {
+            name: "shin_right",
+            color: [0, 0, 0],
+            // joint sits at the root's origin
+            local_transform: [
+              [1, 0, 0, 0],
+              [0, 1, 0, 0],
+              [0, 0, 1, 0.15],
+              [0, 0, 0, 1],
+            ],
+            geometry: {
+              type: "cylinder",
+              radius: 0.03,
+              height: 0.15
+            },
+            geometry_transform: [
+              [1, 0, 0, 0],
+              [0, 1, 0, 0],
+              [0, 0, 1, 0.07],
+              [0, 0, 0, 1],
+            ],
+            dofs: ["rx", "ry"],
+            children: [
+              {
+                name: "shoe_right",
+                color: [0, 0, 0],
+                // joint sits at the root's origin
+                local_transform: [
+                  [1, 0, 0, 0],
+                  [0, 1, 0, 0],
+                  [0, 0, 1, 0.15],
+                  [0, 0, 0, 1],
+                ],
+                geometry: {
+                  type: "box",
+                  extents: [0.15,0.15,0.1]
+                },
+                geometry_transform: [
+                  [1, 0, 0, 0],
+                  [0, 1, 0, 0.02],
+                  [0, 0, 1, 0],
+                  [0, 0, 0, 1],
+                ],
+                dofs: ["rx"],
+              },
+            ],
+          },
+        ],
+
       },
     ],
   },

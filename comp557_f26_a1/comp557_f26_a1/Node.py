@@ -15,9 +15,15 @@ class _Axis:
     def set_enabled(self, enabled: bool):
         self.axis.set_enabled(enabled)
 
-
+# Q4: add more types of geometry
 _creation_functions = {
     "capsule": trimesh.creation.capsule,
+    "box": trimesh.creation.box,
+    "cone": trimesh.creation.cone,
+    "cylinder": trimesh.creation.cylinder,
+    "icosahedron":trimesh.creation.icosahedron,
+    "icosphere": trimesh.creation.icosphere,
+    "uv_sphere": trimesh.creation.uv_sphere
 }
 
 def _create_mesh(geom_def: dict):
@@ -74,25 +80,39 @@ class Node:
 
     def pose_update(self, world_from_parent: np.ndarray):
         local_pose = np.identity(4)
+        r,g,b,alpha = self.color[0], self.color[1], self.color[2], self.transparency
 
         # use the self.dofs and the self.dof_values to update the local_pose matrix
         for dof in self.dofs:
-            v = self.dof_values[dof]
+            mat = np.identity(4)
+            val = self.dof_values[dof]
             if dof == "tx":
-                mat = self.translation(v, 0, 0)
+                mat = self.translation(val, 0, 0)
             elif dof == "ty":
-                mat = self.translation(0,v,0)
+                mat = self.translation(0,val,0)
             elif dof == "tz":
-                mat = self.translation(0,0,v)
+                mat = self.translation(0,0,val)
             elif dof == "rx":
-                mat = self.rotX(v)
+                mat = self.rotX(val)
             elif dof == "ry":
-                mat = self.rotY(v)
+                mat = self.rotY(val)
             elif dof == "rz":
-                mat = self.rotZ(v)
+                mat = self.rotZ(val)
+
+            # COLORS
+            elif dof == "cr":
+                r = val
+            elif dof == "cg":
+                g = val
+            elif dof == "cb":
+                b = val
+            elif dof == "ca":
+                alpha = val
+
             else:
                 mat = np.identity(4)
                 print("ERROR: Invalid DOF.")
+            
             local_pose= mat @ local_pose
 
         # after the for loop, local_pose should be updated with all dof changes
@@ -104,10 +124,13 @@ class Node:
         self.ps_mesh.set_transform(world_from_local)
         self.axis.set_transform(world_from_local)
 
+        # COLOR UPDATE
+        self.ps_mesh.set_color([r,g,b])
+        self.ps_mesh.set_transparency(alpha)
+
         # recursively call pose_update on the children with the world_from_local transform
         for ch in self.children:
             ch.pose_update(world_from_local)
-
 
 
     def ui_update(self) -> bool:
