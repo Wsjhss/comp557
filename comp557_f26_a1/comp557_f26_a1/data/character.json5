@@ -25,8 +25,31 @@
     dofs: ["tx", "ty", "tz", "rx", "ry", "rz", "cr", "cg", "cb", "ca"],
     children: [
       {
+        name: "head",
+        color: [0.87, 0.765, 0.537],
+        // joint sits at the root's origin
+        local_transform: [
+          [1, 0, 0, 0.],
+          [0, 0, 1, 0.25],
+          [0, -1, 0, 0],
+          [0, 0, 0, 1],
+        ],
+        geometry: {
+          type: "cone",
+          radius: 0.6,
+          height: 1.5
+        },
+        geometry_transform: [
+          [1, 0, 0, 0],
+          [0, 1, 0, 0],
+          [0, 0, 1, 0],
+          [0, 0, 0, 1],
+        ],
+        dofs: ["rx", "ry"],
+      },
+      {
         name: "arm_right",
-        color: [0, 0, 0],
+        color: [0.551, 0.469, 0.312],
         // joint sits at the root's origin
         local_transform: [
           [0, 0, -1, 0.25],
@@ -49,7 +72,7 @@
         children: [
           {
             name: "forearm_right",
-            color: [0, 0, 0],
+            color: [0.551, 0.469, 0.312],
             // joint sits at the root's origin
             local_transform: [
               [1, 0, 0, 0],
@@ -72,8 +95,77 @@
             children: [
               {
                 name: "fist_right",
-                color: [0, 0, 0],
+                color: [0.551, 0.469, 0.312],
                 // joint sits at the root's origin
+                local_transform: [
+                  [1, 0, 0, 0],
+                  [0, 1, 0, 0],
+                  [0, 0, 1, -0.225],
+                  [0, 0, 0, 1],
+                ],
+                geometry: {
+                  type: "uv_sphere",
+                  radius: 0.1,
+                },
+                geometry_transform: [
+                  [1, 0, 0, 0],
+                  [0, 1, 0, 0],
+                  [0, 0, 1, 0],
+                  [0, 0, 0, 1],
+                ],
+                dofs: [],
+              },
+            ],
+          },
+        ],
+      },   
+      {
+        name: "arm_left",
+        color: [0.551, 0.469, 0.312],
+        local_transform: [
+          [0, 0, 1, -0.25],
+          [0, 1, 0, 0.2],
+          [-1, 0, 0, 0],
+          [0, 0, 0, 1],
+        ],
+        geometry: {
+          type: "cylinder",
+          radius: 0.03,
+          height: 0.15
+        },
+        geometry_transform: [
+          [1, 0, 0, 0],
+          [0, 1, 0, 0],
+          [0, 0, 1, -0.073],
+          [0, 0, 0, 1],
+        ],
+        dofs: ["rx", "ry"],
+        children: [
+          {
+            name: "forearm_left",
+            color: [0.551, 0.469, 0.312],
+            local_transform: [
+              [1, 0, 0, 0],
+              [0, 1, 0, 0],
+              [0, 0, 1, -0.15],
+              [0, 0, 0, 1],
+            ],
+            geometry: {
+              type: "cylinder",
+              radius: 0.03,
+              height: 0.15
+            },
+            geometry_transform: [
+              [1, 0, 0, 0],
+              [0, 1, 0, 0],
+              [0, 0, 1, -0.072],
+              [0, 0, 0, 1],
+            ],
+            dofs: ["rx", "ry"],
+            children: [
+              {
+                name: "fist_left",
+                color: [0.551, 0.469, 0.312],
                 local_transform: [
                   [1, 0, 0, 0],
                   [0, 1, 0, 0],
@@ -98,8 +190,77 @@
       },
 
       {
+        name: "leg_left",
+        color: [0.551, 0.469, 0.312],
+        local_transform: [
+          [1, 0, 0, -0.1],
+          [0, 0, 1, -0.24],
+          [0, -1, 0, 0],
+          [0, 0, 0, 1],
+        ],
+        geometry: {
+          type: "cylinder",
+          radius: 0.03,
+          height: 0.15
+        },
+        geometry_transform: [
+          [1, 0, 0, 0],
+          [0, 1, 0, 0],
+          [0, 0, 1, -0.075],
+          [0, 0, 0, 1],
+        ],
+        dofs: ["rx", "ry"],
+        children: [
+          {
+            name: "shin_left",
+            color: [0.551, 0.469, 0.312],
+            local_transform: [
+              [1, 0, 0, 0],
+              [0, 1, 0, 0],
+              [0, 0, 1, -0.15],
+              [0, 0, 0, 1],
+            ],
+            geometry: {
+              type: "cylinder",
+              radius: 0.03,
+              height: 0.15
+            },
+            geometry_transform: [
+              [1, 0, 0, 0],
+              [0, 1, 0, 0],
+              [0, 0, 1, -0.07],
+              [0, 0, 0, 1],
+            ],
+            dofs: ["rx", "ry"],
+            children: [
+              {
+                name: "shoe_left",
+                color: [0.551, 0.469, 0.312],
+                local_transform: [
+                  [1, 0, 0, 0],
+                  [0, 1, 0, 0],
+                  [0, 0, 1, -0.15],
+                  [0, 0, 0, 1],
+                ],
+                geometry: {
+                  type: "box",
+                  extents: [0.15,0.15,0.1]
+                },
+                geometry_transform: [
+                  [1, 0, 0, 0],
+                  [0, 1, 0, -0.02],
+                  [0, 0, 1, 0],
+                  [0, 0, 0, 1],
+                ],
+                dofs: ["rx"],
+              },
+            ],
+          },
+        ],
+      },
+      {
         name: "leg_right",
-        color: [0, 0, 0],
+        color: [0.551, 0.469, 0.312],
         // joint sits at the root's origin
         local_transform: [
           [1, 0, 0, 0.1],
@@ -122,7 +283,7 @@
         children: [
           {
             name: "shin_right",
-            color: [0, 0, 0],
+            color: [0.551, 0.469, 0.312],
             // joint sits at the root's origin
             local_transform: [
               [1, 0, 0, 0],
@@ -145,7 +306,7 @@
             children: [
               {
                 name: "shoe_right",
-                color: [0, 0, 0],
+                color: [0.551, 0.469, 0.312],
                 // joint sits at the root's origin
                 local_transform: [
                   [1, 0, 0, 0],
@@ -168,7 +329,6 @@
             ],
           },
         ],
-
       },
     ],
   },
