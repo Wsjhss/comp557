@@ -1,0 +1,53 @@
+// Default character: a simple two-link arm (root -> upper_arm -> forearm)
+{
+  root: {
+    name: "root",
+    color: [0.8, 0.3, 0.3],
+    // root joint pose in world at rest defined by local_transform
+    local_transform: [
+      [1, 0, 0, 0],
+      [0, 1, 0, 1],
+      [0, 0, 1, 0],
+      [0, 0, 0, 1],
+    ],
+    geometry: {
+      type: "capsule",
+      radius: 0.2,
+      height: 0.5,
+    },
+    // geometry_transform transforms only the geometry
+    geometry_transform: [
+      [1, 0, 0, 0],
+      [0, 0, 1, 0],
+      [0, -1, 0, 0],
+      [0, 0, 0, 1],
+    ],
+    // degrees of freedom are composed with the local_transform to pose the node geometry and children
+    dofs: ["tx", "ty", "tz", "rx", "ry", "rz"],
+    children: [
+      {
+        name: "upper_arm_right",
+        color: [0.3, 0.7, 0.3],
+        // joint sits at the root's origin
+        local_transform: [
+          [1, 0, 0, .0],
+          [0, 1, 0, .5],
+          [0, 0, 1, -.5],
+          [0, 0, 0, 1],
+        ],
+        geometry: {
+          type: "capsule",
+          radius: 0.2,
+          height: 0.5,
+        },
+        geometry_transform: [
+          [1, 0, 0, 0],
+          [0, 1, 0, 0],
+          [0, 0, 1, -0.25],
+          [0, 0, 0, 1],
+        ],
+        dofs: ["rx", "ry"],
+      },
+    ],
+  },
+}
