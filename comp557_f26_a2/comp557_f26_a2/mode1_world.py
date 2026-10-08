@@ -33,6 +33,10 @@ class Mode1World:
         V = look_at * self.world_view_orientation 
         render_ctx.scene.paintGL( P, V )
 
+        # calculate screen width and height
+        screen_w = w*METERS_PER_PIXEL
+        screen_h = h*METERS_PER_PIXEL
+
         ### draw primary camera axis ###
         M = glm.mat4(1.0)
         # position of camera in (0,0,SCENE_distance) from origin
@@ -41,9 +45,6 @@ class Mode1World:
         render_ctx.line_helper.draw_axis(P, V, cam_M, scale=0.1)
         
         if self.draw_screen_plane:
-            # calculate screen width and height
-            screen_w = w*METERS_PER_PIXEL
-            screen_h = h*METERS_PER_PIXEL
             # screen rectangle at z= scene_distance - screen_distance!!!!
             # halved bc the original wire_rect is 2x2 but need to double check?
             screen_M = glm.translate(M, glm.vec3(0,0,render_ctx.scene_distance - render_ctx.screen_distance)) * glm.scale(M, glm.vec3(screen_w/2, screen_h/2, 1))
@@ -52,7 +53,10 @@ class Mode1World:
 
         if self.draw_focal_plane:
             if self.frustum_view_mode == "central":
-                # draw focal plane rectangle
+                scale = render_ctx.focal_distance/render_ctx.screen_distance
+                focal_M = glm.translate(M, glm.vec3(0,0,render_ctx.scene_distance - render_ctx.focal_distance)) * glm.scale(M, glm.vec3(screen_w/2*scale, screen_h/2*scale, 1))
+                
+                render_ctx.line_helper.draw_wire_rect(P, V, focal_M, BLUE)
                 ...
             else:
                 # draw left and right focal plane rectangles
@@ -64,7 +68,7 @@ class Mode1World:
             # transform the cube and move it to the primary camera by +scene_distance in z
             frus_M = glm.translate(glm.mat4(1.0), glm.vec3(0,0,render_ctx.scene_distance)) * glm.inverse(render_ctx.get_camera_frustum())
             render_ctx.line_helper.draw_wire_cube(P, V, frus_M, WHITE)
-            
+
             if self.draw_all_sample_frustums:
                 ...
             else:
