@@ -48,16 +48,15 @@ class Mode1World:
             # screen rectangle at z= scene_distance - screen_distance!!!!
             # halved bc the original wire_rect is 2x2 but need to double check?
             screen_M = glm.translate(M, glm.vec3(0,0,render_ctx.scene_distance - render_ctx.screen_distance)) * glm.scale(M, glm.vec3(screen_w/2, screen_h/2, 1))
-            
+            # render
             render_ctx.line_helper.draw_wire_rect(P, V, screen_M, GREEN)
 
         if self.draw_focal_plane:
             if self.frustum_view_mode == "central":
+                # draw focal rectangle
                 scale = render_ctx.focal_distance/render_ctx.screen_distance
                 focal_M = glm.translate(M, glm.vec3(0,0,render_ctx.scene_distance - render_ctx.focal_distance)) * glm.scale(M, glm.vec3(screen_w/2*scale, screen_h/2*scale, 1))
-                
                 render_ctx.line_helper.draw_wire_rect(P, V, focal_M, BLUE)
-                ...
             else:
                 # draw left and right focal plane rectangles
                 ...
