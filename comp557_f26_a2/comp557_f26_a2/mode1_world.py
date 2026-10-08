@@ -46,7 +46,7 @@ class Mode1World:
         
         if self.draw_screen_plane:
             # screen rectangle at z= scene_distance - screen_distance!!!!
-            # halved bc the original wire_rect is 2x2 but need to double check?
+            # halved bc the original wire_rect is 2x2
             screen_M = glm.translate(M, glm.vec3(0,0,render_ctx.scene_distance - render_ctx.screen_distance)) * glm.scale(M, glm.vec3(screen_w/2, screen_h/2, 1))
             # render
             render_ctx.line_helper.draw_wire_rect(P, V, screen_M, GREEN)
@@ -69,7 +69,27 @@ class Mode1World:
             render_ctx.line_helper.draw_wire_cube(P, V, frus_M, WHITE)
 
             if self.draw_all_sample_frustums:
-                ...
+                # Visualize DOF frustums
+                N = render_ctx.num_samples
+                radius = render_ctx.aperture_radius
+                for i in range(N):
+                    x, y = fibonacci_disc_point(i,N,radius)
+
+                    # uhhh visualize camera position with axis and frustum...? the left right of frustum changes
+                    dof_cam_M = glm.translate(glm.mat4(1.0), glm.vec3(x,y,render_ctx.scene_distance))
+                    # draw coordinate axises at camera location
+                    render_ctx.line_helper.draw_axis(P, V, dof_cam_M, scale=0.1)
+
+                    # frustum...
+                    left, right, bottom, top = render_ctx.get_camera_frustum_dims()
+                    # need to shift frustum inversely, relatively to near_distance and focal_distance
+                    shift_x = -x*render_ctx.near_distance/render_ctx.focal_distance
+                    shift_y = -y* render_ctx.near_distance/render_ctx.focal_distance
+                    
+                    frus = glm.frustum(left+shift_x, right+shift_x, bottom+shift_y, top+shift_y, render_ctx.near_distance, render_ctx.far_distance)
+                    dof_frus_M = glm.translate(glm.mat4(1.0), glm.vec3(x,y,render_ctx.scene_distance)) * glm.inverse(frus)
+                    
+                    render_ctx.line_helper.draw_wire_cube(P, V, dof_frus_M, WHITE)
             else:
                 ...
         else:

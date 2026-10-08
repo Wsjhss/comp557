@@ -10,10 +10,20 @@ class Mode3DepthOfField:
 		render_ctx.accum_buffer.begin()
 		N = render_ctx.num_samples
 		weight = 1.0 / N
+		radius = render_ctx.aperture_radius
 		for i in range(N):
 			render_ctx.accum_buffer.begin_sample()
 
-			P, V = (glm.mat4(), glm.mat4()) # TODO: compute the correct matricies
+			# get frustum
+			x, y = fibonacci_disc_point(i,N,radius)
+			left, right, bottom, top = render_ctx.get_camera_frustum_dims()
+			# need to shift frustum inversely, relatively to near_distance and focal_distance
+			shift_x = -x*render_ctx.near_distance/render_ctx.focal_distance
+			shift_y = -y* render_ctx.near_distance/render_ctx.focal_distance
+			frus = glm.frustum(left+shift_x, right+shift_x, bottom+shift_y, top+shift_y, render_ctx.near_distance, render_ctx.far_distance)	
+
+			shift_view = glm.translate(render_ctx.get_view_matrix(), glm.vec3(-x,-y,0))
+			P, V = (frus, shift_view) 
 			render_ctx.scene.paintGL( P, V )
 
 			render_ctx.accum_buffer.accumulate( weight )

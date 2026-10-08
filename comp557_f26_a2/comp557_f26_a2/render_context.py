@@ -48,7 +48,7 @@ class RenderContext():
 
     # TODO: add helper methods here for making frustum and view matrices
 
-    def get_camera_frustum(self):
+    def get_camera_frustum_dims(self):
         # screen scaled
         screen_w = self.ctx.viewport[2]*METERS_PER_PIXEL
         screen_h = self.ctx.viewport[3]*METERS_PER_PIXEL
@@ -61,6 +61,10 @@ class RenderContext():
         top = (screen_h/2) * ratio
         bottom = (-screen_h/2) * ratio
 
+        return left, right, bottom, top
+
+    def get_camera_frustum(self):
+        left, right, bottom, top = self.get_camera_frustum_dims()
         return glm.frustum(left, right, bottom, top, self.near_distance, self.far_distance)
         
     def get_view_matrix(self):
