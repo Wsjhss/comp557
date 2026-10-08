@@ -32,11 +32,23 @@ class Mode1World:
         look_at = glm.lookAt(glm.vec3(0,0,self.world_viewing_distance), glm.vec3(0, 0, 0), glm.vec3(0, 1, 0))
         V = look_at * self.world_view_orientation 
         render_ctx.scene.paintGL( P, V )
+
+        ### draw primary camera axis ###
+        M = glm.mat4(1.0)
+        # position of camera in (0,0,SCENE_distance) from origin
+        cam_M = glm.translate(M, glm.vec3(0,0,render_ctx.scene_distance))
+        # draw coordinate axises at camera location
+        render_ctx.line_helper.draw_axis(P, V, cam_M, scale=0.1)
         
         if self.draw_screen_plane:
-            M = glm.mat4()
-            # TODO: finish this!
-            render_ctx.line_helper.draw_wire_rect(P, V, M, GREEN)
+            # calculate screen width and height
+            screen_w = w*METERS_PER_PIXEL
+            screen_h = h*METERS_PER_PIXEL
+            # screen rectangle at z= scene_distance - screen_distance!!!!
+            # halved bc the original wire_rect is 2x2 but need to double check?
+            screen_M = glm.translate(M, glm.vec3(0,0,render_ctx.scene_distance - render_ctx.screen_distance)) * glm.scale(M, glm.vec3(screen_w/2, screen_h/2, 1))
+            
+            render_ctx.line_helper.draw_wire_rect(P, V, screen_M, GREEN)
 
         if self.draw_focal_plane:
             if self.frustum_view_mode == "central":
@@ -47,6 +59,12 @@ class Mode1World:
                 ...
 
         if self.frustum_view_mode == "central":
+            # primary camera frustum
+            # for visualization, need to inverse both the frustum and scene distrance calc
+            # transform the cube and move it to the primary camera by +scene_distance in z
+            frus_M = glm.translate(glm.mat4(1.0), glm.vec3(0,0,render_ctx.scene_distance)) * glm.inverse(render_ctx.get_camera_frustum())
+            render_ctx.line_helper.draw_wire_cube(P, V, frus_M, WHITE)
+            
             if self.draw_all_sample_frustums:
                 ...
             else:

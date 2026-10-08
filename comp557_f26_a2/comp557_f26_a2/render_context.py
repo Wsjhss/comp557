@@ -47,3 +47,22 @@ class RenderContext():
         self.num_samples = 16
 
     # TODO: add helper methods here for making frustum and view matrices
+
+    def get_camera_frustum(self):
+        # screen scaled
+        screen_w = self.ctx.viewport[2]*METERS_PER_PIXEL
+        screen_h = self.ctx.viewport[3]*METERS_PER_PIXEL
+
+        ratio = self.near_distance/self.screen_distance #similar triangles get ratio
+
+        # calculate left right top bottom
+        left = (-screen_w/2) * ratio
+        right = (screen_w/2) * ratio
+        top = (screen_h/2) * ratio
+        bottom = (-screen_h/2) * ratio
+
+        return glm.frustum(left, right, bottom, top, self.near_distance, self.far_distance)
+        
+    def get_view_matrix(self):
+        V = glm.translate(glm.mat4(1.0), glm.vec3(0,0,-self.scene_distance))
+        return V

@@ -7,6 +7,7 @@ class Mode2Camera:
 
 	def paint( self, render_ctx: RenderContext ):
 		render_ctx.ctx.clear()
-		P, V = (glm.mat4(), glm.mat4()) # TODO: compute the correct matricies
+		# compute the correct matricies
+		P, V = (render_ctx.get_camera_frustum(), render_ctx.get_view_matrix()) 
 		render_ctx.scene.paintGL( P, V )
 		
