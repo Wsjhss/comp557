@@ -59,42 +59,44 @@ class Mode1World:
                 render_ctx.line_helper.draw_wire_rect(P, V, focal_M, BLUE)
             else:
                 # draw left and right focal plane rectangles
-                ...
+                # LEFT
+                offset = render_ctx.interocular_distance/2
+                scale = render_ctx.focal_distance/render_ctx.screen_distance
+                shift_x = offset*((render_ctx.focal_distance-render_ctx.screen_distance)/render_ctx.focal_distance)
+                left_focal_M = glm.translate(M, glm.vec3(shift_x,0,render_ctx.scene_distance - render_ctx.focal_distance)) * glm.scale(M, glm.vec3(screen_w/2*scale, screen_h/2*scale, 1))
+                render_ctx.line_helper.draw_wire_rect(P, V, left_focal_M, BLUE)
+                # RIGHT
+                right_focal_M = glm.translate(M, glm.vec3(-shift_x,0,render_ctx.scene_distance - render_ctx.focal_distance)) * glm.scale(M, glm.vec3(screen_w/2*scale, screen_h/2*scale, 1))
+                render_ctx.line_helper.draw_wire_rect(P, V, right_focal_M, BLUE)
+
 
         if self.frustum_view_mode == "central":
-            # primary camera frustum
-            # for visualization, need to inverse both the frustum and scene distrance calc
-            # transform the cube and move it to the primary camera by +scene_distance in z
-            frus_M = glm.translate(glm.mat4(1.0), glm.vec3(0,0,render_ctx.scene_distance)) * glm.inverse(render_ctx.get_camera_frustum())
-            render_ctx.line_helper.draw_wire_cube(P, V, frus_M, WHITE)
-
             if self.draw_all_sample_frustums:
                 # Visualize DOF frustums
                 N = render_ctx.num_samples
                 radius = render_ctx.aperture_radius
                 for i in range(N):
                     x, y = fibonacci_disc_point(i,N,radius)
-
-                    # uhhh visualize camera position with axis and frustum...? the left right of frustum changes
-                    dof_cam_M = glm.translate(glm.mat4(1.0), glm.vec3(x,y,render_ctx.scene_distance))
-                    # draw coordinate axises at camera location
-                    render_ctx.line_helper.draw_axis(P, V, dof_cam_M, scale=0.1)
-
-                    # frustum...
-                    left, right, bottom, top = render_ctx.get_camera_frustum_dims()
-                    # need to shift frustum inversely, relatively to near_distance and focal_distance
-                    shift_x = -x*render_ctx.near_distance/render_ctx.focal_distance
-                    shift_y = -y* render_ctx.near_distance/render_ctx.focal_distance
-                    
-                    frus = glm.frustum(left+shift_x, right+shift_x, bottom+shift_y, top+shift_y, render_ctx.near_distance, render_ctx.far_distance)
-                    dof_frus_M = glm.translate(glm.mat4(1.0), glm.vec3(x,y,render_ctx.scene_distance)) * glm.inverse(frus)
-                    
-                    render_ctx.line_helper.draw_wire_cube(P, V, dof_frus_M, WHITE)
-            else:
-                ...
-        else:
+                    dof_frus = render_ctx.shifted_frustum(x,y,render_ctx.focal_distance)
+                    render_ctx.draw_frustum(dof_frus,x,y,P,V,WHITE)
+            else: 
+                # primary camera frustum
+                # for visualization, need to inverse both the frustum and scene distrance calc
+                # transform the cube and move it to the primary camera by +scene_distance in z
+                frus_M = glm.translate(glm.mat4(1.0), glm.vec3(0,0,render_ctx.scene_distance)) * glm.inverse(render_ctx.get_camera_frustum())
+                render_ctx.line_helper.draw_wire_cube(P, V, frus_M, WHITE)
+        else: # stereo both
             # draw left and right frustums
+            # !! test for correctness by adjusting the near plane distance, screen distance, and interocular distance, and viewing the results in viewing modes 1, 4, and 5
             if self.draw_all_sample_frustums:
+                # DOF TODO
                 ...
             else:
-                ...
+                offset = render_ctx.interocular_distance/2
+                # converage on SCREEN PLANE NOT FOCAL
+                # LEFT
+                left_frus= render_ctx.shifted_frustum(-offset,0,render_ctx.screen_distance)
+                render_ctx.draw_frustum(left_frus,-offset,0,P,V,RED)
+                # RIGHT
+                right_frus= render_ctx.shifted_frustum(offset,0,render_ctx.screen_distance)
+                render_ctx.draw_frustum(right_frus,offset,0,P,V,CYAN)

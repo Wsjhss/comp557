@@ -19,7 +19,7 @@ class Mode3DepthOfField:
 			left, right, bottom, top = render_ctx.get_camera_frustum_dims()
 			# need to shift frustum inversely, relatively to near_distance and focal_distance
 			shift_x = -x*render_ctx.near_distance/render_ctx.focal_distance
-			shift_y = -y* render_ctx.near_distance/render_ctx.focal_distance
+			shift_y = -y*render_ctx.near_distance/render_ctx.focal_distance
 			frus = glm.frustum(left+shift_x, right+shift_x, bottom+shift_y, top+shift_y, render_ctx.near_distance, render_ctx.far_distance)	
 
 			shift_view = glm.translate(render_ctx.get_view_matrix(), glm.vec3(-x,-y,0))
