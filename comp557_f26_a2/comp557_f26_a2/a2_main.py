@@ -142,8 +142,8 @@ vm.resize(1000, 700)
 vm.show() # needed to have a valid OpenGL context and so we can use render_ctx below
 
 win = QtWidgets.QMainWindow()
-# TODO: Set the window title to include your name and student number
-win.setWindowTitle("COMP557 Assignment 2 - YOUR NAME AND STUDENT NUMBER HERE")
+# Set the window title to include your name and student number
+win.setWindowTitle("COMP557 Assignment 2 - Jasmine Wang 261241502")
 central = QtWidgets.QWidget()
 layout = QtWidgets.QHBoxLayout(central)
 layout.addWidget(vm, stretch=4)

@@ -46,7 +46,7 @@ class RenderContext():
 
         self.num_samples = 16
 
-    # TODO: add helper methods here for making frustum and view matrices
+    # add helper methods here for making frustum and view matrices
 
     def get_camera_frustum_dims(self):
         # screen scaled
