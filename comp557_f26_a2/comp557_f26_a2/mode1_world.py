@@ -89,8 +89,24 @@ class Mode1World:
             # draw left and right frustums
             # !! test for correctness by adjusting the near plane distance, screen distance, and interocular distance, and viewing the results in viewing modes 1, 4, and 5
             if self.draw_all_sample_frustums:
-                # DOF TODO
-                ...
+                # DOF
+                N = render_ctx.num_samples
+                radius = render_ctx.aperture_radius
+                for i in range(N):
+                    offset = render_ctx.interocular_distance/2
+                    x, y = fibonacci_disc_point(i,N,radius)
+                    # LEFT
+                    left, right, bottom, top = render_ctx.get_shifted_lrtb(-offset,0,render_ctx.screen_distance) # near plane of left frus
+                    shift_x = -x*render_ctx.near_distance/render_ctx.focal_distance # converage on focal???????
+                    shift_y = -y*render_ctx.near_distance/render_ctx.focal_distance
+                    left_frus =  glm.frustum(left+shift_x, right+shift_x, bottom+shift_y, top+shift_y, render_ctx.near_distance, render_ctx.far_distance)
+                    render_ctx.draw_frustum(left_frus,x-offset,y,P,V,RED)
+                    # RIGHT 
+                    left, right, bottom, top = render_ctx.get_shifted_lrtb(offset,0,render_ctx.screen_distance) # near plane of RIGHT frus
+                    shift_x = -x*render_ctx.near_distance/render_ctx.focal_distance # converage on focal???????
+                    shift_y = -y*render_ctx.near_distance/render_ctx.focal_distance
+                    right_frus =  glm.frustum(left+shift_x, right+shift_x, bottom+shift_y, top+shift_y, render_ctx.near_distance, render_ctx.far_distance)
+                    render_ctx.draw_frustum(right_frus,x+offset,y,P,V,CYAN)
             else:
                 offset = render_ctx.interocular_distance/2
                 # converage on SCREEN PLANE NOT FOCAL

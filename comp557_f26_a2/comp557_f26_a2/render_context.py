@@ -71,14 +71,17 @@ class RenderContext():
         V = glm.translate(glm.mat4(1.0), glm.vec3(0,0,-self.scene_distance))
         return V
 
-    def shifted_frustum(self,x,y,dis):
-        # frustum...
+    def get_shifted_lrtb(self,x,y,dis):
         left, right, bottom, top = self.get_camera_frustum_dims()
         # need to shift frustum inversely, relatively to near_distance and inputted distance
         shift_x = -x*self.near_distance/dis
         shift_y = -y*self.near_distance/dis
+        return left+shift_x, right+shift_x, bottom+shift_y, top+shift_y
 
-        frus = glm.frustum(left+shift_x, right+shift_x, bottom+shift_y, top+shift_y, self.near_distance, self.far_distance)
+    def shifted_frustum(self,x,y,dis):
+        # frustum...
+        left, right, bottom, top = self.get_shifted_lrtb(x,y,dis)
+        frus = glm.frustum(left, right, bottom, top, self.near_distance, self.far_distance)
         return frus
 
     def draw_frustum(self,frus,x,y,P,V,color):
