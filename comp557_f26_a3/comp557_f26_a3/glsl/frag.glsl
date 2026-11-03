@@ -29,8 +29,14 @@ void main() {
         vec3 specular = pow(NdotH, spec_power) * vec3(0.4); // Subtle white highlight
         color = vec4( ambient + diffuse + specular, 1.0);
     } else if (u_draw_mode == 1) {
-        // TODO: Implement normal visualization mode
-        color = vec4( 1.0, 0.0, 1.0, 1.0 ); // Magenta for unimplemented mode
+        // Implement normal visualization mode
+        // Map each component of the interpolated eye-space normal 
+        // from [-1, 1] to [0, 1] using normal * 0.5 + 0.5
+        // N is already the interpolated normal
+        float color_x = N.x * 0.5 + 0.5;
+        float color_y = N.y * 0.5 + 0.5;
+        float color_z = N.z * 0.5 + 0.5;
+        color = vec4( color_x, color_y, color_z, 1.0 ); // Magenta for unimplemented mode
     } else if (u_draw_mode == 2) {
         color = vec4( v_weight, 0, 0, 1.0 );
     } else if (u_draw_mode == 3) {

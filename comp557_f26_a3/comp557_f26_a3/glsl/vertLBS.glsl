@@ -1,6 +1,6 @@
 #version 330
 
-in vec3 in_position;
+in vec3 in_position;            // CURRENT VERTEX POSITION IN BIND POSE
 in vec3 in_normal;
 in uvec4 in_joints_0;           // Bone indices, influences 0-3
 in uvec4 in_joints_1;           // Bone indices, influences 4-7
@@ -10,7 +10,7 @@ in mat3x4 in_grad_weights_0;    // Gradient of bone weights, influences 0-3
 in mat3x4 in_grad_weights_1;    // Gradient of bone weights, influences 4-7
 
 const int MAX_BONES = 128;
-uniform mat4 u_bone_matrices[MAX_BONES];
+uniform mat4 u_bone_matrices[MAX_BONES]; // The bones transformations indexed???, represents T_j
 
 uniform mat4 u_model;
 uniform mat4 u_view;
@@ -26,9 +26,18 @@ out float v_weight;
 
 void main() {
 
-    // TODO Compute the blended skinning matrix for LBS
-
-    mat4 skin_matrix = u_bone_matrices[0]; // Arbitrary matrix, replace with your computed skinning matrix;   
+    // TODO: Compute the blended skinning matrix for LBS
+    // Arbitrary matrix, replace with your computed skinning matrix;
+    // maps the bind pose vertices into the animated pose
+    mat4 skin_matrix = 
+		  in_weights_0.x * (u_bone_matrices[ in_joints_0.x ])
+		+ in_weights_0.y * (u_bone_matrices[ in_joints_0.y ])
+		+ in_weights_0.z * (u_bone_matrices[ in_joints_0.z ])
+		+ in_weights_0.w * (u_bone_matrices[ in_joints_0.w ])
+        + in_weights_1.x * (u_bone_matrices[ in_joints_1.x ])
+		+ in_weights_1.y * (u_bone_matrices[ in_joints_1.y ])
+		+ in_weights_1.z * (u_bone_matrices[ in_joints_1.z ])
+		+ in_weights_1.w * (u_bone_matrices[ in_joints_1.w ]) ;      
 
     // Transform Vertex Position (4D homogeneous point, w = 1.0)
     vec4 local_skinned_pos = skin_matrix * vec4(in_position, 1.0);
@@ -37,8 +46,9 @@ void main() {
 
     if (u_correct_normals) {
         // TODO: Compute correct normals!
-
-        v_eye_normal = vec3(0.0, 0.0, 1.0); // Replace with your computed normal
+        // transform normals using the inverse transpose of the linear part of the blended transformation
+        mat3 normal_matrix = inverse(transpose(mat3(u_view * u_model * skin_matrix))); //mat3 is the linear part, top 3x3 matrix, minus translation
+        v_eye_normal = normalize(normal_matrix * in_normal);
     } else {
         mat3 normal_matrix = mat3(u_model) * mat3(skin_matrix);
         v_eye_normal = normalize(mat3(u_view) * normal_matrix * in_normal);
