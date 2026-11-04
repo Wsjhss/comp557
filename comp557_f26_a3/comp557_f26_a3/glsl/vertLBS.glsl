@@ -47,7 +47,7 @@ void main() {
     if (u_correct_normals) {
         // TODO: Compute correct normals!
         // transform normals using the inverse transpose of the linear part of the blended transformation
-        mat3 normal_matrix = inverse(transpose(mat3(u_view * u_model * skin_matrix))); //mat3 is the linear part, top 3x3 matrix, minus translation
+        mat3 normal_matrix = inverse(transpose(mat3(u_view * u_model * skin_matrix))); //mat3 is the linear part, top left 3x3 matrix, minus translation
         v_eye_normal = normalize(normal_matrix * in_normal);
     } else {
         mat3 normal_matrix = mat3(u_model) * mat3(skin_matrix);

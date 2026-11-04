@@ -49,10 +49,54 @@ void main() {
 
     // TODO Compute the blended dual quaternion for skinning
     // You may convert that dual quaternion into a 4x4 matrix with the provided dualQuaternionToMat4 function, 
-    // Or otherwise, make the code below more efficienty by use the method for transforming points and vectors seen in class.
+    // Or otherwise, make the code below more efficient by using the method for transforming points and vectors seen in class.
 
-    mat4 skin_matrix = dualQuaternionToMat4(u_bone_q_r[0],u_bone_q_d[0]); // Arbitrary matrix, replace with your computed skinning matrix;   
+    // each real quaternion must have a nonnegative dot product with the reference quaternion, else need to negate both?
+    // assume the first influence (u_bone_q_r[in_joints_0.x]) has the highest weight and use its real quaternion as the reference
 
+    // temporary array tspmo
+    uint indices[8] = uint[](in_joints_0.x, in_joints_0.y, in_joints_0.z, in_joints_0.w, in_joints_1.x, in_joints_1.y, in_joints_1.z, in_joints_1.w);
+
+    // also need to make copies of u_bone_q_r and u_bone_q_d bc cant modify uniform guhhhhhug
+    vec4[MAX_BONES] u_bone_q_r_n = u_bone_q_r;
+    vec4[MAX_BONES] u_bone_q_d_n = u_bone_q_d;
+
+    vec4 ref = u_bone_q_r[in_joints_0.x];
+    for(int i=0; i<8 ;i++){
+        float dotProduct = dot(u_bone_q_r[indices[i]], ref);
+        if (dotProduct < 0) 
+        {
+            u_bone_q_r_n[indices[i]] *= -1.0;
+            u_bone_q_d_n[indices[i]] *= -1.0;
+        }
+    }
+
+    // blend
+    // also normalize all eight components using the magnitude of the real (rotation) quaternion after its computed
+    vec4 blended_r = (in_weights_0.x * u_bone_q_r_n[in_joints_0.x]
+        + in_weights_0.y * u_bone_q_r_n[in_joints_0.y]
+        + in_weights_0.z * u_bone_q_r_n[in_joints_0.z]
+        + in_weights_0.w * u_bone_q_r_n[in_joints_0.w]
+        + in_weights_1.x * u_bone_q_r_n[in_joints_1.x]
+        + in_weights_1.y * u_bone_q_r_n[in_joints_1.y]
+        + in_weights_1.z * u_bone_q_r_n[in_joints_1.z]
+        + in_weights_1.w * u_bone_q_r_n[in_joints_1.w]);
+    vec4 blended_d = (in_weights_0.x * u_bone_q_d_n[in_joints_0.x]
+        + in_weights_0.y * u_bone_q_d_n[in_joints_0.y]
+        + in_weights_0.z * u_bone_q_d_n[in_joints_0.z]
+        + in_weights_0.w * u_bone_q_d_n[in_joints_0.w]
+        + in_weights_1.x * u_bone_q_d_n[in_joints_1.x]
+        + in_weights_1.y * u_bone_q_d_n[in_joints_1.y]
+        + in_weights_1.z * u_bone_q_d_n[in_joints_1.z]
+        + in_weights_1.w * u_bone_q_d_n[in_joints_1.w]);
+    // normalize
+    float mag = length(blended_r);
+    blended_r /= mag;
+    blended_d /= mag;
+
+    // Arbitrary matrix, replace with your computed skinning matrix;
+    mat4 skin_matrix = dualQuaternionToMat4(blended_r,blended_d);
+    
     // 2. Transform Vertex Position (4D homogeneous point, w = 1.0)
     vec4 local_skinned_pos = skin_matrix * vec4(in_position, 1.0);
     vec4 world_pos = u_model * local_skinned_pos;
@@ -60,8 +104,9 @@ void main() {
 
     if (u_correct_normals) {
         // TODO: Compute correct normals!
-
-        v_eye_normal = vec3(0.0, 0.0, 1.0); // Replace with your computed normal
+        // Naive version
+        mat3 normal_matrix = inverse(transpose(mat3(u_view * u_model * skin_matrix))); //mat3 is the linear part, top left 3x3 matrix, minus translation
+        v_eye_normal = normalize(normal_matrix * in_normal);
     } else {
         mat3 normal_matrix = mat3(u_model) * mat3(skin_matrix);
         v_eye_normal = normalize(mat3(u_view) * normal_matrix * in_normal);
