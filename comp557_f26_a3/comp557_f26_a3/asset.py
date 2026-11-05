@@ -46,10 +46,12 @@ class Asset:
 		index_accessor = self.gltf.accessors[primitive.indices]
 		index_bytes = self.get_accessor_bytes(primitive.indices)		
 		index_element_size = index_size_map[index_accessor.componentType]
+		# this is (num_faces, 3) that are triangle indices for each triangle face???
 		self.F = np.frombuffer(index_bytes, dtype=np_size_map[index_accessor.componentType]).reshape(-1, 3)
 
 		# Extract raw bytes for vertex positions, and convert to numpy array of shape (num_vertices, 3)
 		pos_bytes = self.get_accessor_bytes(primitive.attributes.POSITION)
+		# so this is [vertex index, xyz] ??
 		self.V = np.frombuffer(pos_bytes, dtype=np.float32).reshape(-1, 3)
 
 		# Extract raw bytes for vertex normals 
@@ -141,7 +143,103 @@ class Asset:
 
 	def compute_weight_gradients(self):
 		''' TODO: compute the gradient of the skinning weights for each vertex '''
-		pass
+		"""
+		This is the largest step. Compute and store the gradient of each bone's skinning weight at every
+		vertex, with respect to the undeformed mesh's object-space position. The shaders include support
+		for visualizing the weights and gradients for a selected bone. Pack the gradients correctly for
+		transfer to the GLSL shaders, then compare the weight and gradient visualizations on the two-
+		bone rectangle. Adjust the gradient-visualization scale as needed.
+		"""
+		# put them in W_gradients (np.zeros((self.V.shape[0], max_influences, 3), dtype=np.float32)) 
+		# (number of vertices, bone index up to 8 and xyz)
+		# self.W is the weight for (vertex, bone), similarly self.J is the bone index corresponding to W
+		# self.F is (triangles, 3 vertex indices)
+		# self.V is [vertex index, xyz]
+
+		tris = self.F.shape[0] # should be int? number of triangles
+		vers = self.V.shape[0] # number of vertices
+
+		# PLAN: for each triangle, compute area a_f and accumulate to all 3 vertices, also compute normal vector?
+		# J AND W ARE PER VERTEX, so for each vertex, get all non repeating bones and store it somewhere ...?
+		# then for each influencing bone, compute part of gradient sum for each vertex using weight (if missing then 0), normal and edge vector
+		# then compute u_f using the sum and area
+		# then still for each bone, accumulate a_f*u_f, scatter and store by vertex AND bone for all 3 vertices
+		# after all loops, for each (vertex, bone) calcualte u_i with accumulated a_f and a_f*u*f
+		# store results with w_gradient [vertex, bone, x/y/z] = each component of u_i
+
+		# GUHHHHHHHHHHUGH
+		# data setup, need total area per vertex and total gradient per (vertex,bone)
+		total_area = np.zeros((vers))
+		total_gradient = np.zeros((vers,128,3))
+
+		for t in range(tris):
+			# say the vertices are ABC, store indices and vec3
+			a_i = self.F[t][0]
+			b_i = self.F[t][1]
+			c_i = self.F[t][2]
+			A = np.array(self.V[self.F[t][0]])
+			B = np.array(self.V[self.F[t][1]])
+			C = np.array(self.V[self.F[t][2]])
+
+			# get vectors
+			AB = np.subtract(B, A)
+			AC = np.subtract(C, A)
+			BC = np.subtract(C, B)
+			# get normal
+			N = np.cross(AB, AC)
+			N_mag = np.linalg.norm(N)
+			N /= N_mag # normalize
+			# get area and accumulate to all 3 vertices
+			a_f = 0.5 * N_mag
+			total_area[a_i] += a_f
+			total_area[b_i] += a_f
+			total_area[c_i] += a_f
+
+			# get all unique bone INDICES for all vertices
+			bones = np.unique(np.concatenate([
+					self.J[a_i][self.W[a_i] > 0],
+					self.J[b_i][self.W[b_i] > 0],
+					self.J[c_i][self.W[c_i] > 0],
+				])) 
+
+			for b in bones:
+				# need to make sure joint and weight are matching positions gaahhh
+				u_sum = (self.W[a_i][self.J[a_i] == b].sum()*(np.cross(N,BC)) 
+					+ self.W[b_i][self.J[b_i] == b].sum()*(np.cross(N,-AC)) 
+					+ self.W[c_i][self.J[c_i] == b].sum()*(np.cross(N,AB)))
+				u_sum /= (2*a_f)
+				u_f= a_f*u_sum
+				# accumulate
+				total_gradient[a_i][b] += u_f
+				total_gradient[b_i][b] += u_f
+				total_gradient[c_i][b] += u_f
+
+		# I HATE THIS THINGGG
+		borrowed = np.zeros_like(self.W, dtype=bool)
+
+		# for each (vertex, bone), calculate gradient and store in w_gradient
+		for v in range(vers):
+			for b in range(128):
+				# if gradient nonzero and has area
+				if (np.linalg.norm(total_gradient[v, b]) != 0 and total_area[v] != 0):
+					weighted_slots = np.flatnonzero((self.J[v] == b) & (self.W[v] > 0)) # all slots =b AND weighted
+					# print(weighted_slots)
+
+					# COMPUTE SLOT TO STORE IN GAHHHG
+					if weighted_slots.size > 0:
+						slot = weighted_slots[0]
+					else: # IF NO MATCHES. NEED TO ADD THE JOINT!!
+						# zero weights AND NOT borrowed slot
+						free_slots = np.flatnonzero((self.W[v] == 0) & ~borrowed[v])
+						if free_slots.size == 0:
+							print(self.W[v], borrowed[v])
+							raise ValueError("No free slots.")
+						else:
+							slot = free_slots[0]
+							self.J[v][slot] = b
+							borrowed[v][slot] = True
+					
+					self.W_gradients[v][slot] = (1/total_area[v]) * total_gradient[v][b]
 
 
 	def check_weight_gradients(self):
