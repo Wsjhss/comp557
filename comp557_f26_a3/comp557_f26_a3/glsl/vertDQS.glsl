@@ -25,6 +25,10 @@ out vec3 v_eye_normal;
 out vec3 v_grad_weight;
 out float v_weight;
 
+// need to make copies of u_bone_q_r and u_bone_q_d bc cant modify uniform guhhhhhug
+vec4[MAX_BONES] u_bone_q_r_n = u_bone_q_r;
+vec4[MAX_BONES] u_bone_q_d_n = u_bone_q_d;
+
 // Converts a normalized dual quaternion (q_r, q_d) into a 4x4 rigid transformation matrix
 mat4 dualQuaternionToMat4(vec4 q_r, vec4 q_d) {
     // Rotation matrix from the q_r part
@@ -45,6 +49,11 @@ mat4 dualQuaternionToMat4(vec4 q_r, vec4 q_d) {
     return m;
 }
 
+mat3 normal_help(uint t, vec3 v, vec3 w){
+    mat4 HELPPPMEEEEE = dualQuaternionToMat4(u_bone_q_r_n[t],u_bone_q_d_n[t]);
+    return outerProduct((HELPPPMEEEEE * vec4(v,1.0)).xyz, w); // results in 3x3 matrix
+}
+
 void main() {
 
     // TODO Compute the blended dual quaternion for skinning
@@ -56,10 +65,6 @@ void main() {
 
     // temporary array tspmo
     uint indices[8] = uint[](in_joints_0.x, in_joints_0.y, in_joints_0.z, in_joints_0.w, in_joints_1.x, in_joints_1.y, in_joints_1.z, in_joints_1.w);
-
-    // also need to make copies of u_bone_q_r and u_bone_q_d bc cant modify uniform guhhhhhug
-    vec4[MAX_BONES] u_bone_q_r_n = u_bone_q_r;
-    vec4[MAX_BONES] u_bone_q_d_n = u_bone_q_d;
 
     vec4 ref = u_bone_q_r[in_joints_0.x];
     for(int i=0; i<8 ;i++){
@@ -104,8 +109,19 @@ void main() {
 
     if (u_correct_normals) {
         // TODO: Compute correct normals!
-        // Naive version
-        mat3 normal_matrix = inverse(transpose(mat3(u_view * u_model * skin_matrix))); //mat3 is the linear part, top left 3x3 matrix, minus translation
+        mat4x3 grad_0 = transpose(in_grad_weights_0);
+        mat4x3 grad_1 = transpose(in_grad_weights_1);
+        mat3 new_skin_matrix = mat3(skin_matrix) +
+        (    normal_help(in_joints_0.x, in_position, grad_0[0])
+            + normal_help(in_joints_0.y, in_position, grad_0[1])
+            + normal_help(in_joints_0.z, in_position, grad_0[2])
+            + normal_help(in_joints_0.w, in_position, grad_0[3])
+            + normal_help(in_joints_1.x, in_position, grad_1[0])
+            + normal_help(in_joints_1.y, in_position, grad_1[1])
+            + normal_help(in_joints_1.z, in_position, grad_1[2])
+            + normal_help(in_joints_1.w, in_position, grad_1[3])
+        );
+        mat3 normal_matrix = inverse(transpose(mat3(u_view * u_model) * new_skin_matrix));
         v_eye_normal = normalize(normal_matrix * in_normal);
     } else {
         mat3 normal_matrix = mat3(u_model) * mat3(skin_matrix);

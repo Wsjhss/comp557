@@ -24,6 +24,10 @@ out vec3 v_eye_normal;
 out vec3 v_grad_weight;
 out float v_weight;
 
+mat3 normal_help(uint t, vec3 v, vec3 w){
+    return outerProduct((u_bone_matrices[t] * vec4(v,1.0)).xyz, w); // results in 3x3 matrix
+}
+
 void main() {
 
     // TODO: Compute the blended skinning matrix for LBS
@@ -46,8 +50,21 @@ void main() {
 
     if (u_correct_normals) {
         // TODO: Compute correct normals!
-        // transform normals using the inverse transpose of the linear part of the blended transformation
-        mat3 normal_matrix = inverse(transpose(mat3(u_view * u_model * skin_matrix))); //mat3 is the linear part, top left 3x3 matrix, minus translation
+        // zermmmmmmmmmmmmmmmm
+        // mat3 normal_matrix = inverse(transpose(mat3(u_view * u_model * skin_matrix))); //mat3 is the linear part, top left 3x3 matrix, minus translation
+        mat4x3 grad_0 = transpose(in_grad_weights_0);
+        mat4x3 grad_1 = transpose(in_grad_weights_1);
+        mat3 new_skin_matrix = mat3(skin_matrix) +
+        (    normal_help(in_joints_0.x, in_position, grad_0[0])
+            + normal_help(in_joints_0.y, in_position, grad_0[1])
+            + normal_help(in_joints_0.z, in_position, grad_0[2])
+            + normal_help(in_joints_0.w, in_position, grad_0[3])
+            + normal_help(in_joints_1.x, in_position, grad_1[0])
+            + normal_help(in_joints_1.y, in_position, grad_1[1])
+            + normal_help(in_joints_1.z, in_position, grad_1[2])
+            + normal_help(in_joints_1.w, in_position, grad_1[3])
+        );
+        mat3 normal_matrix = inverse(transpose(mat3(u_view * u_model) * new_skin_matrix));
         v_eye_normal = normalize(normal_matrix * in_normal);
     } else {
         mat3 normal_matrix = mat3(u_model) * mat3(skin_matrix);
