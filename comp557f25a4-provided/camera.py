@@ -30,7 +30,7 @@ class Camera:
 		self.jitter = jitter
 		self.samples = samples
 
-		# TODO: Objective 1: Compute camera frame basis vectors, and top bottom left right for ray generation
+		# Objective 1: Compute camera frame basis vectors, and top bottom left right for ray generation
 		# NOTE: glm vectors are passed in to permit the work to be done here in python, but stored vectors must be tm.vec3
 
 		# guhhhhhhhhhhhhhhh
@@ -64,7 +64,7 @@ class Camera:
 			pixel, but instead be through a random point (uniform) inthe pixel area.
 		'''
 		
-		# TODO: Objective 1: Generate ray from camera through pixel (col, row) with jittering
+		# Objective 1: Generate ray from camera through pixel (col, row) with jittering
 		# helppppp help meeeeeeeeee
 		offset_x = 0.5
 		offset_y = 0.5

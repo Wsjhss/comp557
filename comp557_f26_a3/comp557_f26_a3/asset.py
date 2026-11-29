@@ -142,7 +142,7 @@ class Asset:
 
 
 	def compute_weight_gradients(self):
-		''' TODO: compute the gradient of the skinning weights for each vertex '''
+		''' compute the gradient of the skinning weights for each vertex '''
 		"""
 		This is the largest step. Compute and store the gradient of each bone's skinning weight at every
 		vertex, with respect to the undeformed mesh's object-space position. The shaders include support

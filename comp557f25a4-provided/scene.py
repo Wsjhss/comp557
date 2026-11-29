@@ -191,7 +191,7 @@ class Scene:
         ti.loop_config(serialize=True) 
         for l_index in range(self.nb_lights[None]):
 
-            # TODO: Objective 3: Implement diffuse and specular shading
+            # Objective 3: Implement diffuse and specular shading
             
             # we get args intersect and ray, return a vector...?
 

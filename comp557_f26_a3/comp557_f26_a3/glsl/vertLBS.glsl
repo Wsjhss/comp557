@@ -30,7 +30,7 @@ mat3 normal_help(uint t, vec3 v, vec3 w){
 
 void main() {
 
-    // TODO: Compute the blended skinning matrix for LBS
+    // Compute the blended skinning matrix for LBS
     // Arbitrary matrix, replace with your computed skinning matrix;
     // maps the bind pose vertices into the animated pose
     mat4 skin_matrix = 
@@ -49,7 +49,7 @@ void main() {
     v_eye_position = (u_view * world_pos).xyz;
 
     if (u_correct_normals) {
-        // TODO: Compute correct normals!
+        // Compute correct normals!
         // zermmmmmmmmmmmmmmmm
         // mat3 normal_matrix = inverse(transpose(mat3(u_view * u_model * skin_matrix))); //mat3 is the linear part, top left 3x3 matrix, minus translation
         mat4x3 grad_0 = transpose(in_grad_weights_0);

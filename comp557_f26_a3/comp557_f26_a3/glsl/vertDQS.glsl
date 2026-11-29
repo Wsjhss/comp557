@@ -56,7 +56,7 @@ mat3 normal_help(uint t, vec3 v, vec3 w){
 
 void main() {
 
-    // TODO Compute the blended dual quaternion for skinning
+    // Compute the blended dual quaternion for skinning
     // You may convert that dual quaternion into a 4x4 matrix with the provided dualQuaternionToMat4 function, 
     // Or otherwise, make the code below more efficient by using the method for transforming points and vectors seen in class.
 
@@ -108,7 +108,7 @@ void main() {
     v_eye_position = (u_view * world_pos).xyz;
 
     if (u_correct_normals) {
-        // TODO: Compute correct normals!
+        // Compute correct normals!
         mat4x3 grad_0 = transpose(in_grad_weights_0);
         mat4x3 grad_1 = transpose(in_grad_weights_1);
         mat3 new_skin_matrix = mat3(skin_matrix) +

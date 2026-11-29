@@ -28,15 +28,16 @@ def intersectSphere(sphere: Sphere, ray: Ray, t_min: float, t_max: float) -> Int
         the origin, the M and M_inv members of the Sphere class must be used to 
         transform the ray into the sphere's local frame for intersection, and
         likewise used to transform the resulting intersection data back to world space
-        (TODO: See Objective ?).
+        (See Objective 4).
     '''
 
     hit = Intersection() # default is no intersection (is_hit = False)
 
-    # TODO: Objective 2: Implement ray-sphere intersection
+    # Objective 2: Implement ray-sphere intersection
     # ray is origin and direction
-    # transform ray into sphere local frame first?
-    # its a later objective i guess
+
+    # transform ray into sphere local frame first
+    ray = changeRayFrame(ray, sphere.M)
 
     # guh
     p = ray.origin
@@ -60,7 +61,9 @@ def intersectSphere(sphere: Sphere, ray: Ray, t_min: float, t_max: float) -> Int
             normal = tm.normalize(point-center) # center -> point is the outward normal
             hit = Intersection(True, t, normal, point, sphere.material_id) # added white material to sphere, index 1
     
-    # then remember to transform intersection back to world space? laterrrrr
+    # then remember to transform intersection back to world space
+    hit = changeIntersectFrame(hit, sphere.M, sphere.M_inv)
+
     return hit
 
 
