@@ -34,8 +34,33 @@ def intersectSphere(sphere: Sphere, ray: Ray, t_min: float, t_max: float) -> Int
     hit = Intersection() # default is no intersection (is_hit = False)
 
     # TODO: Objective 2: Implement ray-sphere intersection
+    # ray is origin and direction
+    # transform ray into sphere local frame first?
+    # its a later objective i guess
 
+    # guh
+    p = ray.origin
+    d = ray.direction
+    r = sphere.radius
 
+    # quadratic
+    a = d.dot(d) 
+    b = 2*p.dot(d) 
+    c = p.dot(p) - (r**2.0)
+    delta = (b**2.0)-4*a*c
+
+    if (delta >= 0):
+        root = ti.sqrt(delta)
+        t = (-b - root)/(2.0*a) # take smaller t first
+        if t < t_min : t = (-b + root)/(2.0*a) # take the other root
+
+        if (t >= t_min and t <= t_max):
+            point = p + t*d # ray intersecting sphere
+            center = tm.vec3(0.0,0.0,0.0) #origin for now, change later
+            normal = tm.normalize(point-center) # center -> point is the outward normal
+            hit = Intersection(True, t, normal, point, sphere.material_id) # added white material to sphere, index 1
+    
+    # then remember to transform intersection back to world space? laterrrrr
     return hit
 
 
