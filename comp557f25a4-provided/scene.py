@@ -176,6 +176,8 @@ class Scene:
         material = self.material_field[intersect.mat]
 
         kd = material.diffuse
+        ks = material.specular
+
         if material.texture_id != -1:
             u = intersect.texture_coords.x
             v = intersect.texture_coords.y
@@ -187,13 +189,42 @@ class Scene:
         intersect.normal = tm.normalize(intersect.normal)
 
         ti.loop_config(serialize=True) 
-        for l in range(self.nb_lights[None]):
-            
+        for l_index in range(self.nb_lights[None]):
+
             # TODO: Objective 3: Implement diffuse and specular shading
             
-            # TODO: Objective 6: Implement shadow rays
+            # we get args intersect and ray, return a vector...?
 
-            continue
+            # light parameters
+            light = self.lights[l_index]
+            light_type = light.ltype # type is either 0 for "directional" or 1 for "point"
+            intensity = light.colour # intensity of each colour
+
+            n = intersect.normal
+            l = tm.vec3(0.0, 0.0, 0.0)
+
+            # point lights should support the quadratic attenuation model seen in class
+            if (light_type == 0): # direcitonal, just uniform I?
+                l = tm.normalize(light.vector) # direction of light
+            else: # point light
+                att = light.attenuation
+                pos = light.vector # position of point light
+                l = tm.normalize(pos - intersect.position) # direction of light
+                d = (pos-intersect.position).norm()
+                f_att = 1/(att.z + att.y*d + att.x*(d**2))
+                intensity = f_att*intensity
+
+            # lambertian 
+            sample_colour += kd*intensity*ti.max(0, n.dot(l))
+
+            # blinn phong
+            if(n.dot(l) > 0): #no specular behind surfaces
+                bp_v = tm.normalize(ray.origin - intersect.position) # view direction vector idk??
+                bp_h = tm.normalize(bp_v+l)
+                sample_colour += ks*intensity*(ti.max(0,n.dot(bp_h))**material.shininess)
+            
+            # TODO: Objective 6: Implement shadow rays
+            # aaaaaaaaaaaa
 
         return sample_colour
     
