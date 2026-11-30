@@ -17,9 +17,11 @@ def getRayPoint(ray: Ray, t: float) -> tm.vec3:
 @ti.func
 def changeRayFrame(ray: Ray, M: tm.mat4) -> Ray:
     # TODO: Objective 4: Ray and Geometry Transformations
+    o_temp = (M @ tm.vec4(ray.origin, 1.0)) # homogeneous coordinates
+    new_o = o_temp.xyz/o_temp.w 
+    new_d = (M @ tm.vec4(ray.direction, 0.0)).xyz
 
-
-    return ray # change this placeholder to return a transformed ray
+    return Ray(new_o, new_d)
 
 
 @ti.dataclass
@@ -49,6 +51,11 @@ class Intersection: # All fields will be set to zero on creation, otherwise spec
 def changeIntersectFrame(intersect: Intersection, M: tm.mat4, M_inv: tm.mat4) -> Intersection:
 
     # TODO: Objective 4: Ray and Geometry Transformations
+    
+    # need the inverse transpose of M and normalizeeee
+    new_n = tm.normalize((M_inv.transpose() @ tm.vec4(intersect.normal, 0.0)).xyz)
+    
+    pos_temp = (M @ tm.vec4(intersect.position, 1.0))
+    new_pos = pos_temp.xyz/pos_temp.w 
 
-
-    return intersect # change this placeholder to return a transformed intersection
+    return Intersection(intersect.is_hit, intersect.t, new_n, new_pos, intersect.mat, intersect.texture_coords) # change this placeholder to return a transformed intersection

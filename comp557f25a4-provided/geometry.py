@@ -37,7 +37,9 @@ def intersectSphere(sphere: Sphere, ray: Ray, t_min: float, t_max: float) -> Int
     # ray is origin and direction
 
     # transform ray into sphere local frame first
-    ray = changeRayFrame(ray, sphere.M)
+    # HAS TO BE M_inv so we are going world to local
+    # M is used to place sphere in the world (local -> world)
+    ray = changeRayFrame(ray, sphere.M_inv)
 
     # guh
     p = ray.origin
@@ -62,7 +64,8 @@ def intersectSphere(sphere: Sphere, ray: Ray, t_min: float, t_max: float) -> Int
             hit = Intersection(True, t, normal, point, sphere.material_id) # added white material to sphere, index 1
     
     # then remember to transform intersection back to world space
-    hit = changeIntersectFrame(hit, sphere.M, sphere.M_inv)
+    if (hit.is_hit):
+        hit = changeIntersectFrame(hit, sphere.M, sphere.M_inv)
 
     return hit
 
