@@ -202,6 +202,7 @@ class Scene:
 
             n = intersect.normal
             l = tm.vec3(0.0, 0.0, 0.0)
+            d = ti.math.inf
 
             # point lights should support the quadratic attenuation model seen in class
             if (light_type == 0): # direcitonal, just uniform I?
@@ -210,22 +211,28 @@ class Scene:
                 att = light.attenuation
                 pos = light.vector # position of point light
                 l = tm.normalize(pos - intersect.position) # direction of light
-                d = (pos-intersect.position).norm()
+                d = (pos-intersect.position).norm() # distance between point light and surface being shaded
                 f_att = 1/(att.z + att.y*d + att.x*(d**2))
                 intensity = f_att*intensity
 
-            # lambertian 
-            sample_colour += kd*intensity*ti.max(0, n.dot(l))
+            # Objective 6: Implement shadow rays
+            # before we add the actual diffuse and specular
+            # make a new ray starting from intersecting going towards light, and see if it hits anything
+            # IF HIT, means surface is blocked -> no shadow
+            # NOTE: SHADOW RONUDING ERRORS need to offset ray starting point, otherwise it hits the objects own surface
+            shadow_ray = Ray(intersect.position + shadow_epsilon*n, l)
+            hit = self.intersect_scene(shadow_ray, shadow_epsilon, d-shadow_epsilon) # t_max at the point light distance, inf for dir lights
 
-            # blinn phong
-            if(n.dot(l) > 0): #no specular behind surfaces
-                bp_v = tm.normalize(ray.origin - intersect.position) # view direction vector idk??
-                bp_h = tm.normalize(bp_v+l)
-                sample_colour += ks*intensity*(ti.max(0,n.dot(bp_h))**material.shininess)
+            # if no hit, means surface isnt blocked, add diffuse and specular
+            if (hit.is_hit == False):
+                # lambertian 
+                sample_colour += kd*intensity*ti.max(0, n.dot(l))
+                # blinn phong
+                if(n.dot(l) > 0): #no specular behind surfaces
+                    bp_v = tm.normalize(ray.origin - intersect.position) # view direction vector idk??
+                    bp_h = tm.normalize(bp_v+l)
+                    sample_colour += ks*intensity*(ti.max(0,n.dot(bp_h))**material.shininess)
             
-            # TODO: Objective 6: Implement shadow rays
-            # aaaaaaaaaaaa
-
         return sample_colour
     
     @ti.func
