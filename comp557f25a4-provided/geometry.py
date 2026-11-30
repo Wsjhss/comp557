@@ -212,7 +212,7 @@ def intersectMesh(mesh: Mesh,                  # data for this mesh (start face 
     
     out_intersect = Intersection() # default is no intersection (is_hit = False)
 
-    # TODO: Objective 8: Implement ray-mesh intersection
+    # Objective 8: Implement ray-mesh intersection
     ray = changeRayFrame(ray, mesh.M_inv)
 
     # basically go through each triangle and retain the one with the lowest t and output that
