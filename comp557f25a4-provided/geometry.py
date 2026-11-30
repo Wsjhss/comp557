@@ -134,9 +134,62 @@ class AABox:
 def intersectAABox(aabox: AABox, ray: Ray, t_min: float, t_max: float) -> Intersection:
     hit = Intersection() # default is no intersection (is_hit = False)
 
-    # TODO: Objective 7: Implement ray-box intersection
+    # Objective 7: Implement ray-box intersection
 
+    ray = changeRayFrame(ray, aabox.M_inv)
+    
+    p = ray.origin
+    d = ray.direction
+    minpos = aabox.minpos
+    maxpos = aabox.maxpos   
 
+    t_entry = -ti.math.inf
+    t_exit = ti.math.inf
+    entry_normal = tm.vec3(0.0, 0.0, 0.0)
+    exit_normal = tm.vec3(0.0, 0.0, 0.0)
+    missed = False
+
+    # GUHHH i hate this thing
+    # find when the ray is inside each xyz slab
+    for i in range(3):
+        if (d[i] != 0):
+            ti_min = (minpos[i] - p[i])/d[i] # when ray reaches minpos[i]
+            ti_max = (maxpos[i] - p[i])/d[i] # when ray reaches maxpos[i]
+
+            ti_entry = min(ti_min, ti_max)
+            ti_exit = max(ti_min, ti_max)
+
+            if ti_entry > t_entry : 
+                t_entry = ti_entry
+                entry_normal = tm.vec3(0.0, 0.0, 0.0)
+                if d[i] > 0 : entry_normal[i] = -1.0
+                else: entry_normal[i] = 1.0
+
+            if ti_exit < t_exit : 
+                t_exit = ti_exit
+                exit_normal = tm.vec3(0.0, 0.0, 0.0)
+                if d[i] > 0 : exit_normal[i] = 1.0
+                else: exit_normal[i] = -1.0
+
+        else: # parallel ray, di = 0
+            if not (p[i] >= minpos[i] and p[i] <= maxpos[i]):
+                missed = True
+                break # complete miss
+            # else continue
+
+    if (not missed) and (t_entry <= t_exit):
+        t = t_entry
+        normal = entry_normal
+        if t < t_min: 
+            t = t_exit
+            normal = exit_normal
+        if t >= t_min and t <= t_max:
+            point = getRayPoint(ray, t)
+            hit = Intersection(True, t, normal, point, aabox.material_id)
+        # else no hit
+
+    if (hit.is_hit):
+        hit = changeIntersectFrame(hit, aabox.M, aabox.M_inv)
     return hit
 
 
