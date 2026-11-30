@@ -213,6 +213,42 @@ def intersectMesh(mesh: Mesh,                  # data for this mesh (start face 
     out_intersect = Intersection() # default is no intersection (is_hit = False)
 
     # TODO: Objective 8: Implement ray-mesh intersection
+    ray = changeRayFrame(ray, mesh.M_inv)
 
+    # basically go through each triangle and retain the one with the lowest t and output that
+    # AAAAAAAAAAAAAAAAAAAA
+    # faces store the index of vertices, and verts store their coords by index, all vec3
 
+    p = ray.origin
+    d = ray.direction
+    curr_t = ti.math.inf # save the smallest t
+
+    for i in range(mesh.faces_ids_start, mesh.faces_ids_count):   
+
+        # get coords of vertices, all these are vec3
+        a = meshes_verts[meshes_faces[i].x]
+        b = meshes_verts[meshes_faces[i].y]
+        c = meshes_verts[meshes_faces[i].z]
+
+        AB = b-a; BC = c-b; CA = a-c
+        n = tm.normalize(AB.cross(BC))
+
+        dn = d.dot(n)
+        if (dn != 0): #else no intersection, go to next loop
+            t = (a-p).dot(n)/dn
+            x = getRayPoint(ray, t)
+
+            if t >= t_min and t <= t_max:
+                # check if point is in triangle with cross product
+                if (
+                    (AB.cross(x-a).dot(n) > 0) and
+                    (BC.cross(x-b).dot(n) > 0) and
+                    (CA.cross(x-c).dot(n) > 0) and
+                    t < curr_t
+                ):
+                    curr_t = t
+                    out_intersect = Intersection(True, t, n, x, mesh.material_id, tm.vec3(x.x, x.z, 0.0)) 
+    
+    if (out_intersect.is_hit):
+        out_intersect = changeIntersectFrame(out_intersect, mesh.M, mesh.M_inv)
     return out_intersect
