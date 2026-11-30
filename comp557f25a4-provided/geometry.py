@@ -58,10 +58,9 @@ def intersectSphere(sphere: Sphere, ray: Ray, t_min: float, t_max: float) -> Int
         if t < t_min : t = (-b + root)/(2.0*a) # take the other root
 
         if (t >= t_min and t <= t_max):
-            point = p + t*d # ray intersecting sphere
-            center = tm.vec3(0.0,0.0,0.0) #origin for now, change later
-            normal = tm.normalize(point-center) # center -> point is the outward normal
-            hit = Intersection(True, t, normal, point, sphere.material_id) # added white material to sphere, index 1
+            point = p + t*d # point where ray intersects plane
+            normal = tm.normalize(point) # center (0,0,0) -> point is the outward normal
+            hit = Intersection(True, t, normal, point, sphere.material_id)
     
     # then remember to transform intersection back to world space
     if (hit.is_hit):
@@ -101,9 +100,25 @@ def intersectPlane(plane: Plane, ray: Ray, t_min: float, t_max: float) -> Inters
 
     hit = Intersection() # default is no intersection (is_hit = False)
 
-    # TODO: Objective 5: Implement ray-plane intersection
+    # Objective 5: Implement ray-plane intersection
+    ray = changeRayFrame(ray, plane.M_inv)
 
+    # guh
+    p = ray.origin
+    d = ray.direction
+    n = plane.normal
 
+    dn = d.dot(n)
+    a = tm.vec3(0,0,0) # a point on plane, and we know plane goes through origin here
+
+    if (dn != 0):
+        t = (a-p).dot(n) / dn
+        if (t >= t_min and t <= t_max):
+            point = p + t*d # point where ray intersects plane
+            hit = Intersection(True, t, n, point, plane.material_id, tm.vec3(point.x, point.z, 0.0)) # xz as texture coords
+    
+    if (hit.is_hit):
+            hit = changeIntersectFrame(hit, plane.M, plane.M_inv)
     return hit
 
 
