@@ -1,6 +1,12 @@
 import taichi as ti
 import taichi.math as tm
 
+@ti.func
+def getTriangleArea(v1: tm.vec3, v2: tm.vec3, n:tm.vec3) -> float:
+    # SIGNED area
+    cross_prod = ti.math.cross(v1,v2)
+    return 0.5 * n.dot(cross_prod)
+
 @ti.dataclass
 class Ray:
     origin: tm.vec3

@@ -22,7 +22,7 @@ class Scene:
         self.spheres = geom.Sphere.field(shape=(10))
         self.nb_planes = ti.field(dtype=int, shape=())
         self.planes = geom.Plane.field(shape=(1))
-        self.nb_aaboxes = ti.field(dtype=float, shape=())
+        self.nb_aaboxes = ti.field(dtype=int, shape=())
         self.aaboxes = geom.AABox.field(shape=(30))
         self.nb_meshes = ti.field(dtype=int, shape=())
         self.meshes = geom.Mesh.field(shape=(5))
@@ -30,6 +30,7 @@ class Scene:
         self.lights = Light.field(shape=(5))
         self.meshes_verts = ti.Vector.field(3, shape=(10000), dtype=float)
         self.meshes_faces = ti.Vector.field(3, shape=(10000), dtype=int)
+        self.meshes_uvs = ti.Vector.field(2, shape=(10000), dtype=float)
 
         self.iter_counter = ti.field(dtype=float, shape=())
 
@@ -53,6 +54,7 @@ class Scene:
             lights,
             meshes_verts: np.array,
             meshes_faces: np.array,
+            meshes_uvs: np.array
     ):
         self.camera = camera
         self.ambient = ambient  # ambient lighting
@@ -119,6 +121,7 @@ class Scene:
             print("Warning: reallocating meshes_verts field to larger size")
             size = max(1, meshes_verts.shape[0])
             self.meshes_verts = ti.Vector.field(3, shape=size, dtype=float)
+            self.meshes_uvs = ti.Vector.field(2, shape=size, dtype=float)
         if (self.meshes_faces.shape[0] != meshes_faces.shape[0]):
             print("Warning: reallocating meshes_faces field to larger size")
             size = max(1, meshes_faces.shape[0])
@@ -129,6 +132,7 @@ class Scene:
             #       f"meshs faces {meshes_faces}")
             self.meshes_verts.from_numpy(meshes_verts)
             self.meshes_faces.from_numpy(meshes_faces)
+            self.meshes_uvs.from_numpy(meshes_uvs)
 
         if self.image.shape[0] != self.camera.width or self.image.shape[1] != self.camera.height:
             print("Warning: reallocating image field to match camera dimensions")
@@ -169,7 +173,7 @@ class Scene:
             if hit.is_hit: best = hit; t_max = hit.t
         ti.loop_config(serialize=True) 
         for i in range(self.nb_meshes[None]):
-            hit = geom.intersectMesh(self.meshes[i], self.meshes_verts, self.meshes_faces, ray, t_min, t_max)
+            hit = geom.intersectMesh(self.meshes[i], self.meshes_verts, self.meshes_faces, self.meshes_uvs, ray, t_min, t_max)
             if hit.is_hit: best = hit; t_max = hit.t
         return best
 
@@ -247,6 +251,6 @@ class Scene:
         u = u - tm.floor(u) # wrap!
         v = v - tm.floor(v)
         x = ti.cast(u * tex_width, ti.i32) % tex_width
-        y = ti.cast(v * tex_height, ti.i32) % tex_height
+        y = tex_height - 1 - ti.cast(v * tex_height, ti.i32) # going from bottom row
         return self.texture_data[texture_id,y,x] # or is it x,y?  
     

@@ -13,6 +13,7 @@ meshes_total_nb_verts = 0  # global counter of total number of mesh vertices in 
 meshes_total_nb_faces = 0  # global counter of total number of mesh faces in the scene
 scene_meshes_verts = np.empty((0, 3), dtype=np.float32)
 scene_meshes_faces = np.empty((0, 3), dtype=np.int32)
+scene_meshes_uvs = np.empty((0, 2), dtype=np.float32)
 
 def load_scene(infile: str, image_scale_factor: float, scene: Scene):
     ''' Load a scene from a json file 
@@ -145,7 +146,8 @@ def load_scene(infile: str, image_scale_factor: float, scene: Scene):
                 objects,
                 lights, 
                 scene_meshes_verts, 
-                scene_meshes_faces )  
+                scene_meshes_faces,
+                scene_meshes_uvs )  
 
 def mat4_glm_to_ti( M_glm: glm.mat4 ) -> tm.mat4:
     return tm.mat4( glm.transpose(M_glm).to_list() )
@@ -169,7 +171,7 @@ def load_geometry_transformation_matrix(geometry, M_parent: tm.mat4) -> (tm.mat4
 
 def load_geometry(geometry, material_id_by_name, M_parent: tm.mat4 ):
     # NOTE: This is not the prettiest way to track the mesh data
-    global meshes_total_nb_verts, meshes_total_nb_faces, scene_meshes_verts, scene_meshes_faces
+    global meshes_total_nb_verts, meshes_total_nb_faces, scene_meshes_verts, scene_meshes_faces, scene_meshes_uvs
 
     # Elements common to all objects: name, type, and material
     type = geometry["type"]
@@ -200,8 +202,13 @@ def load_geometry(geometry, material_id_by_name, M_parent: tm.mat4 ):
         verts = mesh.vertices
         faces = mesh.faces
 
+        # NOTE: EXTRA FEATURE- Texture mapping support
+        uvs = getattr(mesh.visual, "uv", None) 
+        if uvs is None: uvs = np.zeros((len(verts), 2), dtype=np.float32)
+
         scene_meshes_verts = np.resize(scene_meshes_verts, (meshes_total_nb_verts + len(verts), 3))
         scene_meshes_faces = np.resize(scene_meshes_faces, (meshes_total_nb_faces + len(faces), 3))
+        scene_meshes_uvs = np.resize(scene_meshes_uvs, (meshes_total_nb_verts + len(verts), 2))
 
         # NOTE: EXTRA FEATURE- single AABB mesh rendering acceleration
 
@@ -211,6 +218,9 @@ def load_geometry(geometry, material_id_by_name, M_parent: tm.mat4 ):
         # NOTE: These should really be vectorized!
         for i in range(len(verts)):
             scene_meshes_verts[meshes_total_nb_verts + i] = np.array((verts[i, 0], verts[i, 1], verts[i, 2]))
+            scene_meshes_uvs[meshes_total_nb_verts + i] = np.array((uvs[i, 0], uvs[i, 1]))
+
+            # compute bounding box
             min_bound = tm.vec3(np.minimum(min_bound.x, verts[i, 0]),
                                 np.minimum(min_bound.y, verts[i, 1]),
                                 np.minimum(min_bound.z, verts[i, 2])
@@ -262,9 +272,9 @@ def load_instance(geometry, node_by_name):
     for obj_type, obj in node:
         if obj is not None:
             if obj_type == "sphere":
-                new_obj = geom.Sphere(obj.material_id, obj.position, obj.radius, M @ obj.M, obj.M_inv @ M_inv )                                      
+                new_obj = geom.Sphere(obj.material_id, obj.radius, M @ obj.M, obj.M_inv @ M_inv )                                      
             elif obj_type == "plane":
-                new_obj = geom.Plane(obj.material_id, obj.position, obj.normal, M @ obj.M, obj.M_inv @ M_inv )            
+                new_obj = geom.Plane(obj.material_id, obj.normal, M @ obj.M, obj.M_inv @ M_inv )            
             elif obj_type == "box":
                 new_obj = geom.AABox(obj.material_id, obj.minpos, obj.maxpos, M @ obj.M, obj.M_inv @ M_inv )  
             elif obj_type == "mesh":

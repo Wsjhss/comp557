@@ -1,4 +1,4 @@
-from helperclasses import Ray, Intersection, Material, changeRayFrame, getRayPoint, changeIntersectFrame
+from helperclasses import Ray, Intersection, Material, changeRayFrame, getRayPoint, changeIntersectFrame, getTriangleArea
 
 import taichi as ti
 import taichi.math as tm
@@ -207,6 +207,7 @@ class Mesh:
 def intersectMesh(mesh: Mesh,                  # data for this mesh (start face and number of faces, etc.)
                   meshes_verts: ti.template(), # all vertices (for all meshes)
                   meshes_faces: ti.template(), # all faces (for all meshes)
+                  meshes_uvs: ti.template(), # UVS (for all meshes)
                   ray: Ray,
                   t_min: float,
                   t_max: float
@@ -280,14 +281,35 @@ def intersectMesh(mesh: Mesh,                  # data for this mesh (start face 
 
                 if t >= t_min and t <= t_max:
                     # check if point is in triangle with cross product
+                    AX = x-a; BX = x-b; CX = x-c
+
+                    # compute barycentric weights
+                    # helpppppppppppppppppppppppppppppp
+                    area_a = getTriangleArea(BX, CX, n)
+                    area_b = getTriangleArea(CX, AX, n)
+                    area_c = getTriangleArea(AX, BX, n)
+                    area_t = area_a + area_b + area_c
+                    alpha = area_a / area_t
+                    beta = area_b / area_t
+                    gamma = area_c / area_t
+
                     if (
-                        (AB.cross(x-a).dot(n) > 0) and
-                        (BC.cross(x-b).dot(n) > 0) and
-                        (CA.cross(x-c).dot(n) > 0) and
+                        (alpha > 0) and
+                        (beta > 0) and
+                        (gamma > 0) and
                         t < curr_t
                     ):
                         curr_t = t
-                        out_intersect = Intersection(True, t, n, x, mesh.material_id, tm.vec3(x.x, x.z, 0.0)) 
+
+                        # NOTE: EXTRA FEATURE- Texture mapping support
+                        a_uv = meshes_uvs[meshes_faces[i].x]
+                        b_uv = meshes_uvs[meshes_faces[i].y]
+                        c_uv = meshes_uvs[meshes_faces[i].z]
+
+                        texture_coords = alpha*a_uv + beta*b_uv + gamma*c_uv
+
+                        out_intersect = Intersection(True, t, n, x, mesh.material_id, tm.vec3(texture_coords, 0.0)) 
+                        
     
     if (out_intersect.is_hit):
         out_intersect = changeIntersectFrame(out_intersect, mesh.M, mesh.M_inv)
