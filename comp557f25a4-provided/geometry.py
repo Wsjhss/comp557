@@ -200,6 +200,8 @@ class Mesh:
     faces_ids_count: ti.i32  # number of faces in this mesh
     M: tm.mat4
     M_inv: tm.mat4
+    min_bound: tm.vec3
+    max_bound: tm.vec3
 
 @ti.func
 def intersectMesh(mesh: Mesh,                  # data for this mesh (start face and number of faces, etc.)
@@ -218,36 +220,74 @@ def intersectMesh(mesh: Mesh,                  # data for this mesh (start face 
     # basically go through each triangle and retain the one with the lowest t and output that
     # AAAAAAAAAAAAAAAAAAAA
     # faces store the index of vertices, and verts store their coords by index, all vec3
-
     p = ray.origin
     d = ray.direction
-    curr_t = ti.math.inf # save the smallest t
 
-    for i in range(mesh.faces_ids_start, mesh.faces_ids_count):   
+    # NOTE: EXTRA FEATURE- single AABB mesh rendering acceleration
+    # compute box with intersect aabox I HATE THAT THINGGGGGG
+    minpos = mesh.min_bound
+    maxpos = mesh.max_bound   
 
-        # get coords of vertices, all these are vec3
-        a = meshes_verts[meshes_faces[i].x]
-        b = meshes_verts[meshes_faces[i].y]
-        c = meshes_verts[meshes_faces[i].z]
+    t_entry = -ti.math.inf
+    t_exit = ti.math.inf
+    missed = False
 
-        AB = b-a; BC = c-b; CA = a-c
-        n = tm.normalize(AB.cross(BC))
+    # GUHHH i hate this thing
+    # find when the ray is inside each xyz slab
+    for i in range(3):
+        if (d[i] != 0):
+            ti_min = (minpos[i] - p[i])/d[i] # when ray reaches minpos[i]
+            ti_max = (maxpos[i] - p[i])/d[i] # when ray reaches maxpos[i]
 
-        dn = d.dot(n)
-        if (dn != 0): #else no intersection, go to next loop
-            t = (a-p).dot(n)/dn
-            x = getRayPoint(ray, t)
+            ti_entry = min(ti_min, ti_max)
+            ti_exit = max(ti_min, ti_max)
 
-            if t >= t_min and t <= t_max:
-                # check if point is in triangle with cross product
-                if (
-                    (AB.cross(x-a).dot(n) > 0) and
-                    (BC.cross(x-b).dot(n) > 0) and
-                    (CA.cross(x-c).dot(n) > 0) and
-                    t < curr_t
-                ):
-                    curr_t = t
-                    out_intersect = Intersection(True, t, n, x, mesh.material_id, tm.vec3(x.x, x.z, 0.0)) 
+            if ti_entry > t_entry : 
+                t_entry = ti_entry
+            if ti_exit < t_exit : 
+                t_exit = ti_exit
+
+        else: # parallel ray, di = 0
+            if not (p[i] >= minpos[i] and p[i] <= maxpos[i]):
+                missed = True
+                break # complete miss
+            # else continue
+
+    if (t_exit < t_min or 
+        t_entry > t_max or
+        t_exit < t_entry
+        ): missed = True
+
+    # === triangle computation start here ===
+
+    if not missed:
+        curr_t = ti.math.inf # save the smallest t
+
+        for i in range(mesh.faces_ids_start, mesh.faces_ids_start + mesh.faces_ids_count):   
+
+            # get coords of vertices, all these are vec3
+            a = meshes_verts[meshes_faces[i].x]
+            b = meshes_verts[meshes_faces[i].y]
+            c = meshes_verts[meshes_faces[i].z]
+
+            AB = b-a; BC = c-b; CA = a-c
+            n = tm.normalize(AB.cross(BC))
+
+            dn = d.dot(n)
+            if (dn != 0): #else no intersection, go to next loop
+                t = (a-p).dot(n)/dn
+                x = getRayPoint(ray, t)
+
+                if t >= t_min and t <= t_max:
+                    # check if point is in triangle with cross product
+                    if (
+                        (AB.cross(x-a).dot(n) > 0) and
+                        (BC.cross(x-b).dot(n) > 0) and
+                        (CA.cross(x-c).dot(n) > 0) and
+                        t < curr_t
+                    ):
+                        curr_t = t
+                        out_intersect = Intersection(True, t, n, x, mesh.material_id, tm.vec3(x.x, x.z, 0.0)) 
     
     if (out_intersect.is_hit):
         out_intersect = changeIntersectFrame(out_intersect, mesh.M, mesh.M_inv)

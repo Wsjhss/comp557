@@ -202,15 +202,30 @@ def load_geometry(geometry, material_id_by_name, M_parent: tm.mat4 ):
 
         scene_meshes_verts = np.resize(scene_meshes_verts, (meshes_total_nb_verts + len(verts), 3))
         scene_meshes_faces = np.resize(scene_meshes_faces, (meshes_total_nb_faces + len(faces), 3))
+
+        # NOTE: EXTRA FEATURE- single AABB mesh rendering acceleration
+
+        min_bound = glm.vec3(np.inf, np.inf, np.inf)
+        max_bound = glm.vec3(-np.inf, -np.inf, -np.inf)
+
         # NOTE: These should really be vectorized!
         for i in range(len(verts)):
             scene_meshes_verts[meshes_total_nb_verts + i] = np.array((verts[i, 0], verts[i, 1], verts[i, 2]))
+            min_bound = tm.vec3(np.minimum(min_bound.x, verts[i, 0]),
+                                np.minimum(min_bound.y, verts[i, 1]),
+                                np.minimum(min_bound.z, verts[i, 2])
+                                )
+            max_bound = tm.vec3(np.maximum(max_bound.x, verts[i, 0]),
+                                np.maximum(max_bound.y, verts[i, 1]),
+                                np.maximum(max_bound.z, verts[i, 2])
+                                )
         for i in range(len(faces)):
             scene_meshes_faces[meshes_total_nb_faces + i] = np.array((faces[i, 0] + meshes_total_nb_verts,
                                                                       faces[i, 1] + meshes_total_nb_verts,
                                                                       faces[i, 2] + meshes_total_nb_verts))
         # NOTE: an opportunity to transform the verts of the mesh rather than transforming the ray later
-        mesh = geom.Mesh(material_id, meshes_total_nb_faces, len(faces), M, M_inv)
+        # watdatmean
+        mesh = geom.Mesh(material_id, meshes_total_nb_faces, len(faces), M, M_inv, min_bound, max_bound)
         meshes_total_nb_verts += len(verts)
         meshes_total_nb_faces += len(faces)
         return mesh
@@ -253,7 +268,7 @@ def load_instance(geometry, node_by_name):
             elif obj_type == "box":
                 new_obj = geom.AABox(obj.material_id, obj.minpos, obj.maxpos, M @ obj.M, obj.M_inv @ M_inv )  
             elif obj_type == "mesh":
-                new_obj = geom.Mesh(obj.material_id, obj.vert_start, obj.nb_verts, obj.face_start, obj.nb_faces,  M @ obj.M, obj.M_inv @ M_inv )                          
+                new_obj = geom.Mesh(obj.material_id, obj.faces_ids_start, obj.faces_ids_count, M @ obj.M, obj.M_inv @ M_inv, obj.min_bound, obj.max_bound )                          
             objects.append((obj_type, new_obj))
 
     return objects
