@@ -18,8 +18,6 @@ Explain decisions you made in writing the code.
     - Single AABB per mesh to render big meshes faster (see `intersectMesh()` in `geometry.py`)
     - Texture mapping (see boombox texture)
     - Colored spotlight (I'd like to have 1 mark for figuring this out)
-    - Depth of field
-    - Reflection
-    - Simple motion blur
-- Novel/competition scene
+- Novel scene
     - I managed to decimate and import a boombox model I modelled and texture painted in Blender, and tried to create a rudimentary dance floor scene using the added extra features.
+- Sorry I didn't have time to add more extra features for full marks. I have too many assignments due this friday :(
