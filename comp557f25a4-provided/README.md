@@ -16,8 +16,8 @@ Explain decisions you made in writing the code.
 - I followed the slides a lot for the earlier objectives. It was a lot of fun putting slide equations into practice!
 - Choose your adventure features:
     - Single AABB per mesh to render big meshes faster (see `intersectMesh()` in `geometry.py`)
-    - Texture mapping
-    - Colored spotlight (I'd like to have 0.5 marks for this)
+    - Texture mapping (see boombox texture)
+    - Colored spotlight (I'd like to have 1 mark for figuring this out)
     - Depth of field
     - Reflection
     - Simple motion blur

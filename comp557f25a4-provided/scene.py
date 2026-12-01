@@ -224,23 +224,27 @@ class Scene:
                 f_att = 1/(att.z + att.y*d + att.x*(d**2))
                 intensity = f_att*intensity
 
-            # Objective 6: Implement shadow rays
-            # before we add the actual diffuse and specular
-            # make a new ray starting from intersecting going towards light, and see if it hits anything
-            # IF HIT, means surface is blocked -> no shadow
-            # NOTE: SHADOW RONUDING ERRORS need to offset ray starting point, otherwise it hits the objects own surface
-            shadow_ray = Ray(intersect.position + shadow_epsilon*n, l)
-            hit = self.intersect_scene(shadow_ray, shadow_epsilon, d-shadow_epsilon) # t_max at the point light distance, inf for dir lights
+            # NOTE: EXTRA FEATURE - Spot light
+            if light.cone_cutoff < 0.0 or (-l).dot(light.aim) >= light.cone_cutoff :
+                # ^ if it is not a spot light or if it is, its within cutoff (bigger cos)
 
-            # if no hit, means surface isnt blocked, add diffuse and specular
-            if (hit.is_hit == False):
-                # lambertian 
-                sample_colour += kd*intensity*ti.max(0, n.dot(l))
-                # blinn phong
-                if(n.dot(l) > 0): #no specular behind surfaces
-                    bp_v = tm.normalize(ray.origin - intersect.position) # view direction vector idk??
-                    bp_h = tm.normalize(bp_v+l)
-                    sample_colour += ks*intensity*(ti.max(0,n.dot(bp_h))**material.shininess)
+                # Objective 6: Implement shadow rays
+                # before we add the actual diffuse and specular
+                # make a new ray starting from intersecting going towards light, and see if it hits anything
+                # IF HIT, means surface is blocked -> no shadow
+                # NOTE: SHADOW RONUDING ERRORS need to offset ray starting point, otherwise it hits the objects own surface
+                shadow_ray = Ray(intersect.position + shadow_epsilon*n, l)
+                hit = self.intersect_scene(shadow_ray, shadow_epsilon, d-shadow_epsilon) # t_max at the point light distance, inf for dir lights
+
+                # if no hit, means surface isnt blocked, add diffuse and specular
+                if (hit.is_hit == False):
+                    # lambertian 
+                    sample_colour += kd*intensity*ti.max(0, n.dot(l))
+                    # blinn phong
+                    if(n.dot(l) > 0): #no specular behind surfaces
+                        bp_v = tm.normalize(ray.origin - intersect.position) # view direction vector idk??
+                        bp_h = tm.normalize(bp_v+l)
+                        sample_colour += ks*intensity*(ti.max(0,n.dot(bp_h))**material.shininess)
             
         return sample_colour
     

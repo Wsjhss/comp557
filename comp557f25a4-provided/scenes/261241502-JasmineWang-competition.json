@@ -1,9 +1,9 @@
 {
-"resolution": [240, 135],
-// "resolution": [960, 540],
+// "resolution": [240, 135],
+"resolution": [960, 540],
 "AA_jitter": false, 
 "AA_samples": 1,
-"ambient": [0.302, 0.369, 0.529],
+"ambient": [0.202, 0.269, 0.429],
 "camera": { "position": [0.0, -0.7, 2.0], "lookAt": [0.0, -0.7, 0.0], "up": [0.0, 1.0, 0.0], "fovy": 35.0 },
 "textures": [
     { "name": "checkerboard", "filepath": "./textures/black-white-2x2.png" },
@@ -30,13 +30,16 @@
         "material": "bw" },
     { "name": "boombox",  "type": "mesh", "filepath": "./meshes/Boombox.obj", 
         "scale": [1.0, 1.0, 1.0], 
-        "position": [-0.3, -1.0, 0.5], 
-        "rotation": [0.0, -70.0, 0.0], 
+        "position": [0.0, -1.0, 0.5], 
+        "rotation": [0.0, -75.0, 0.0], 
         "material": "boombox_color" }        
 ],    
 "lights": [
     { "name": "light1", "type": "point", "position": [-3.0, 10.0, 1.0], "colour": [1.0, 1.0, 1.0], "attenuation": [1.0, 0.0, 0.0], "power": 50 },
     { "name": "light2", "type": "point", "position": [3.0, 10.0, 1.0], "colour": [1.0, 1.0, 1.0], "attenuation": [1.0, 0.0, 0.0], "power": 150 },
-    { "name": "light3", "type": "point", "position": [0.0, -5.0, 0.0], "colour": [1, 0.976, 0.941], "power": 300 } 
+    { "name": "light3", "type": "point", "position": [0.0, -5.0, 0.0], "colour": [1.0, 0.976, 0.941], "power": 300 },
+    // spotlights
+    { "name": "light4", "type": "point", "position": [0.0, 3.0, 0.2], "colour": [1.0, 0.329, 0.957], "power": 100, "target": [-0.5, -1.0, 0.2], "half_angle": 15 },
+    { "name": "light5", "type": "point", "position": [0.0, 3.0, -0.2], "colour": [0.0, 1.0, 0.933], "power": 100, "target": [0.6, -1.0, -0.2], "half_angle": 15 }
 ]
 }

@@ -61,16 +61,24 @@ def load_scene(infile: str, image_scale_factor: float, scene: Scene):
             l_vector = tm.vec3(light["position"])
             l_attenuation = tm.vec3(0,0,1) if "attenuation" not in light else tm.vec3( light["attenuation"] )
             l_type = 1
+            if "target" in light:
+                l_aim = tm.vec3(glm.normalize(glm.vec3(light["target"]) - glm.vec3(light["position"])))
+                l_cone_cutoff = np.cos(np.radians(light["half_angle"]))
+            else:
+                l_aim = tm.vec3(0,0,0)
+                l_cone_cutoff = -2.0 # placeholder value to check later if its a spotlight
         elif l_type == "directional":
-            l_vector = tm.normalize(tm.vec3(light["direction"]))
+            l_vector = tm.vec3(glm.normalize(glm.vec3(light["direction"])))
             l_attenuation = tm.vec3(0,0,0)
             l_type = 0
+            l_aim = tm.vec3(0,0,0)
+            l_cone_cutoff = -2.0 # placeholder value to check later if its a spotlight
             if "attenuation" in light:
                 print("Directional light", l_name, "has attenuation, ignoring")
         else:
             print("Unkown light type", l_type, ", skipping initialization")
             continue
-        lights.append(Light(l_type, l_colour * l_power, l_vector, l_attenuation))
+        lights.append(Light(l_type, l_colour * l_power, l_vector, l_attenuation, l_aim, l_cone_cutoff))
 
     # Loading textures
     textures = []
